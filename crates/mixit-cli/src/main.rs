@@ -93,6 +93,8 @@ enum Cmd {
     Play(PlayArgs),
     /// Make a synthetic test track with known tempo, key and structure.
     Generate(GenerateArgs),
+    /// Write random generated songs with each part separate, for training a stem splitter.
+    StemsDataset(StemsDatasetArgs),
     /// Manage the music library.
     #[command(subcommand, visible_alias = "lib")]
     Library(LibCmd),
@@ -370,6 +372,29 @@ struct GenerateArgs {
     truth: Option<PathBuf>,
 }
 
+#[derive(Args)]
+struct StemsDatasetArgs {
+    /// Folder to write into: one folder per song with vocals, drums, bass, other and
+    /// mixture files and the song's settings in song.json.
+    #[arg(short, long)]
+    output: PathBuf,
+    /// How many songs.
+    #[arg(long, default_value_t = 100)]
+    songs: u64,
+    /// First song number, to add to a dataset or split one across machines.
+    #[arg(long, default_value_t = 0)]
+    start: u64,
+    /// The dataset seed: the same seed and song number always make the same song.
+    #[arg(long, default_value_t = 1)]
+    seed: u64,
+    /// File type: flac (24-bit, about half the size) or wav.
+    #[arg(long, default_value = "flac")]
+    format: String,
+    /// Songs made at once (default: all cores).
+    #[arg(long)]
+    threads: Option<usize>,
+}
+
 #[derive(Subcommand)]
 enum LibCmd {
     /// Add folders or files (and analyse new tracks).
@@ -588,6 +613,7 @@ fn run(cli: Cli) -> Result<()> {
         }
         Cmd::Play(a) => play(&ctx, a),
         Cmd::Generate(a) => generate(&ctx, a),
+        Cmd::StemsDataset(a) => stems_dataset(&ctx, a),
         Cmd::Library(c) => library(&ctx, c),
     }
 }
@@ -886,6 +912,57 @@ fn generate(ctx: &Ctx, a: GenerateArgs) -> Result<()> {
             a.bpm,
             key_name(key, ctx.notation)
         );
+    }
+    Ok(())
+}
+
+fn stems_dataset(ctx: &Ctx, a: StemsDatasetArgs) -> Result<()> {
+    use mixit_generator::dataset::{TRAINING_STEMS, song_spec};
+    let ext = match a.format.as_str() {
+        "flac" | "wav" => a.format.as_str(),
+        f => bail!("not a dataset format: {f:?} (flac or wav)"),
+    };
+    let fmt = ops::format_for(Path::new(&format!("x.{ext}")), None)?;
+    let threads = a.threads.unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |n| n.get())).max(1);
+    let next = std::sync::atomic::AtomicU64::new(a.start);
+    let done = std::sync::atomic::AtomicU64::new(0);
+    let end = a.start + a.songs;
+    let write_song = |i: u64| -> Result<()> {
+        let spec = song_spec(a.seed, i);
+        let g = mixit_generator::generate(&spec);
+        let dir = a.output.join(format!("song-{i:06}"));
+        for (name, stem) in TRAINING_STEMS.iter().zip(&g.stems) {
+            ops::write_audio(&dir.join(format!("{name}.{ext}")), stem, g.sample_rate, fmt)?;
+        }
+        ops::write_audio(&dir.join(format!("mixture.{ext}")), &g.audio, g.sample_rate, fmt)?;
+        let meta = serde_json::json!({ "source": "mixit-generator", "seed": a.seed, "index": i, "spec": spec, "truth": g.truth });
+        std::fs::write(dir.join("song.json"), serde_json::to_string_pretty(&meta)?)?;
+        Ok(())
+    };
+    std::thread::scope(|s| -> Result<()> {
+        let workers: Vec<_> = (0..threads)
+            .map(|_| {
+                s.spawn(|| -> Result<()> {
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        if i >= end {
+                            return Ok(());
+                        }
+                        write_song(i)?;
+                        let n = done.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                        ctx.progress(&format!("{n}/{} songs", a.songs));
+                    }
+                })
+            })
+            .collect();
+        for w in workers {
+            w.join().map_err(|_| anyhow!("a song writer stopped unexpectedly"))??;
+        }
+        Ok(())
+    })?;
+    ctx.done();
+    if !ctx.quiet {
+        eprintln!("Wrote {} songs to {}", a.songs, a.output.display());
     }
     Ok(())
 }
