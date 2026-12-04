@@ -8,7 +8,7 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef, type PointerEvent } from "react";
 import { toast, Toaster } from "sonner";
-import { getBackend } from "./backend";
+import { getBackend, isTauri } from "./backend";
 import { Arrange } from "./components/arrange/Arrange";
 import { AutomixDialog } from "./components/arrange/AutomixDialog";
 import { Deck } from "./components/deck/Deck";
@@ -42,7 +42,9 @@ import type { BuiltIn } from "./lib/layout/presets";
 import { startWindowSync, syncHooks } from "./lib/windowSync";
 import { MoveToScreen } from "./components/shell/MoveToScreen";
 import { pushEngineState } from "./lib/engineSync";
-import { installKeyboard } from "./lib/keyboard";
+import { installKeyboard, menuKeys } from "./lib/keyboard";
+import { installMacMenu, MENU_ONLY } from "./lib/macMenu";
+import { platform } from "./lib/platform";
 import { useTheme } from "./lib/theme";
 import { useApp } from "./store/app";
 import { useLibrary } from "./store/library";
@@ -158,6 +160,18 @@ export function App() {
           }),
           b.onError((m) => (!isMainWindow ? undefined : toast.error(m))),
           installKeyboard(handleShortcut),
+          isTauri() && platform.os === "mac" && isMainWindow
+            ? installMacMenu({
+                registry: () => useApp.getState().registry,
+                subscribe: (cb) => useApp.subscribe((s, prev) => void (s.registry !== prev.registry && cb())),
+                owned: menuKeys,
+                run: (id) => {
+                  if (id === MENU_ONLY.updates) useApp.getState().set({ settingsOpen: true, settingsTab: "about" });
+                  else if (id.startsWith("layout.preset.")) builtInLayout(id.slice(14) as BuiltIn);
+                  else handleShortcut(id);
+                },
+              })
+            : () => undefined,
           watchScreens(),
           startLayoutShare(),
           hookLibrarySync(),

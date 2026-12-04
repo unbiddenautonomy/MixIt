@@ -7,6 +7,9 @@ import { platform } from "./platform";
 
 type AppHandler = (id: string) => boolean;
 
+/** ⌘ chords the Mac menu bar answers to (lib/macMenu.ts). Left to the menu, so they run once. */
+export const menuKeys = new Set<string>();
+
 /** Arrange's editing keys. Anywhere else (and while typing) they keep their usual
  * meaning: copy and paste text, Space presses the focused button. */
 const ARRANGE_KEYS = new Set(["app.clip_copy", "app.clip_cut", "app.clip_paste", "app.clip_duplicate", "app.clip_delete", "app.clip_split", "app.select_all", "app.arrange_loop", "app.arrange_play"]);
@@ -63,6 +66,7 @@ export function installKeyboard(appHandler: AppHandler): () => void {
   const down = (e: KeyboardEvent) => {
     const name = keyName(e);
     const isMod = name.startsWith("Mod+");
+    if (isMod && menuKeys.has(name.toUpperCase())) return;
     if (editing(e) && !isMod && name !== "Escape") return;
     const a = map.get(name.toUpperCase()) ?? map.get(ALIASES[name.toUpperCase()] ?? "");
     if (!a) return;

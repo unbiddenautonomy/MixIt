@@ -160,6 +160,7 @@ export const CONCEPTS: Concept[] = [
       "{Mod+K} opens the command palette: type the name of anything (a control, a setting, a track) or a request in plain words, like \"cut the bass on deck B\". It shows each action's key beside it.",
       "Hold F1 or ? to see what every control does, with its key. The Keys tab in this guide lists every shortcut, written the way your computer names its keys.",
       "To change a key, open Settings > Shortcuts, click the key beside an action and press the new one. MixIt says if another action already uses it.",
+      "On a Mac, the menu bar at the top of the screen has MixIt's commands too (File, View, Mix, Help and the rest), each with its key beside it, and it follows the keys you change. The deck keys aren't in it, so they never get in the way of typing.",
     ],
   },
   // ---------------------------------------------------------------- beat and tempo
