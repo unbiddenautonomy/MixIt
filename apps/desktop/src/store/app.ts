@@ -143,6 +143,8 @@ interface AppState {
   workspace: Workspace;
   paletteOpen: boolean;
   settingsOpen: boolean;
+  /** The Settings section to open on (the menu's Check for updates opens About); null for the first. */
+  settingsTab: string | null;
   /** The deck whose track the track editor shows (null when closed). */
   editorDeck: number | null;
   automixOpen: boolean;
@@ -256,6 +258,7 @@ export const useApp = create<AppState>((set) => ({
   workspace: "mix",
   paletteOpen: false,
   settingsOpen: false,
+  settingsTab: null,
   editorDeck: null,
   automixOpen: false,
   explain: false,

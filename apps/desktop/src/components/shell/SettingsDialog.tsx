@@ -26,9 +26,10 @@ const BUFFERS = [64, 128, 256, 512, 1024, 2048];
 
 export function SettingsDialog() {
   const open = useApp((s) => s.settingsOpen);
+  const tab = useApp((s) => s.settingsTab);
   const s = useApp((st) => st.settings);
   return (
-    <Dialog.Root open={open} onOpenChange={(o) => useApp.getState().set({ settingsOpen: o })}>
+    <Dialog.Root open={open} onOpenChange={(o) => useApp.getState().set(o ? { settingsOpen: true } : { settingsOpen: false, settingsTab: null })}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex h-[min(600px,88vh)] w-[min(780px,94vw)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl" aria-describedby={undefined}>
@@ -39,7 +40,7 @@ export function SettingsDialog() {
             </Dialog.Close>
           </div>
           {s && (
-            <Tabs.Root defaultValue="audio" orientation="vertical" className="flex min-h-0 flex-1">
+            <Tabs.Root defaultValue={tab ?? "audio"} orientation="vertical" className="flex min-h-0 flex-1">
               <Tabs.List className="flex w-40 shrink-0 flex-col gap-0.5 border-r border-white/[0.06] p-2">
                 {[
                   ["audio", "Audio"],
