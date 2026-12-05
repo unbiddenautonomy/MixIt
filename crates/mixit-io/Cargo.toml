@@ -20,6 +20,7 @@ thiserror.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
+mixit-generator = { path = "../mixit-generator" }
 mixit-dsp = { path = "../mixit-dsp", features = ["testkit"] }
 
 [lints]

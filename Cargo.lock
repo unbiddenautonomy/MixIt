@@ -3095,6 +3095,7 @@ dependencies = [
  "lofty",
  "mixit-core",
  "mixit-dsp",
+ "mixit-generator",
  "rubato 5.1.0",
  "serde",
  "symphonia",

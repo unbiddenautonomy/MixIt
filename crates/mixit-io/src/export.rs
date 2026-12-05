@@ -79,14 +79,55 @@ pub fn write_wav(path: &Path, data: &[f32], channels: u16, sample_rate: u32, dep
     w.finalize().map_err(|e| IoError::Write(e.to_string()))
 }
 
+/// Encodes block by block, as `flacenc::encode_with_fixed_block_size` does, but never
+/// lets a block take more room than its plain samples would. flacenc (0.5) can only
+/// write small prediction errors compactly, and on loud, noisy 24-bit audio it chooses
+/// predictors whose errors are far too big for that: a 90 second track came out at 2 GB.
+/// Such a block is written again as plain samples.
+fn encode_flac(
+    samples: &[i32],
+    channels: usize,
+    bits: usize,
+    sample_rate: usize,
+) -> std::result::Result<flacenc::component::Stream, Box<dyn std::error::Error>> {
+    use flacenc::source::{Context, FrameBuf, Source};
+    let config = flacenc::config::Encoder::default().into_verified().map_err(|e| format!("{e:?}"))?;
+    let mut plain = flacenc::config::Encoder::default();
+    plain.subframe_coding.use_fixed = false;
+    plain.subframe_coding.use_lpc = false;
+    plain.stereo_coding.use_leftside = false;
+    plain.stereo_coding.use_rightside = false;
+    plain.stereo_coding.use_midside = false;
+    let plain = plain.into_verified().map_err(|e| format!("{e:?}"))?;
+
+    let block = config.block_size;
+    let mut src = flacenc::source::MemSource::from_samples(samples, channels, bits, sample_rate);
+    let mut stream = flacenc::component::Stream::new(sample_rate, channels, bits)?;
+    stream.stream_info_mut().set_block_sizes(block, block)?;
+    let mut buf = (FrameBuf::with_size(channels, block)?, Context::new(bits, channels));
+    loop {
+        let read = src.read_samples(block, &mut buf)?;
+        if read == 0 {
+            break;
+        }
+        let number = buf.1.current_frame_number().unwrap_or(0);
+        let mut frame = flacenc::encode_fixed_size_frame(&config, &buf.0, number, stream.stream_info())?;
+        // Plain samples plus the block's header and checksum.
+        if frame.count_bits() > read * channels * bits + 256 {
+            frame = flacenc::encode_fixed_size_frame(&plain, &buf.0, number, stream.stream_info())?;
+        }
+        stream.add_frame(frame);
+    }
+    stream.stream_info_mut().set_md5_digest(&buf.1.md5_digest());
+    stream.stream_info_mut().set_total_samples(buf.1.total_samples());
+    Ok(stream)
+}
+
 /// Writes interleaved audio as FLAC (lossless, about 55–65 % of WAV size).
 pub fn write_flac(path: &Path, data: &[f32], channels: u16, sample_rate: u32, bits: u8) -> Result<()> {
     let bits = if bits >= 24 { 24 } else { 16 };
     let samples = quantize_dithered(data, bits as u32, 0x0F1A_C000);
-    let config = flacenc::config::Encoder::default().into_verified().map_err(|e| IoError::Write(format!("{e:?}")))?;
-    let source =
-        flacenc::source::MemSource::from_samples(&samples, channels as usize, bits as usize, sample_rate as usize);
-    let stream = flacenc::encode_with_fixed_block_size(&config, source, config.block_size)
+    let stream = encode_flac(&samples, channels as usize, bits as usize, sample_rate as usize)
         .map_err(|e| IoError::Write(format!("{e:?}")))?;
     let mut sink = flacenc::bitsink::ByteSink::new();
     stream.write(&mut sink).map_err(|e| IoError::Write(format!("{e:?}")))?;
@@ -107,5 +148,32 @@ pub fn write_audio(path: &Path, data: &[f32], channels: u16, sample_rate: u32, f
     match format {
         ExportFormat::Wav(d) => write_wav(path, data, channels, sample_rate, d),
         ExportFormat::Flac { bits } => write_flac(path, data, channels, sample_rate, bits),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mixit_generator::{dataset::song_spec, generate};
+
+    /// Song 0 of dataset seed 1 is loud techno, the track that came out at 2 GB.
+    #[test]
+    fn loud_24_bit_flac_is_smaller_than_wav_and_reads_back() {
+        let spec = song_spec(1, 0);
+        let g = generate(&spec);
+        let path = std::env::temp_dir().join(format!("mixit-flac-size-{}.flac", std::process::id()));
+        // The whole mix and the drums on their own both did.
+        for audio in [&g.audio, &g.stems[1]] {
+            write_flac(&path, audio, 2, g.sample_rate, 24).unwrap();
+            let size = std::fs::metadata(&path).unwrap().len() as usize;
+            let back = crate::decode::decode_file(&path);
+            let _ = std::fs::remove_file(&path);
+            let wav = audio.len() * 3;
+            assert!(size < wav * 8 / 10, "FLAC {size} bytes, WAV {wav}");
+            let back = back.unwrap();
+            assert_eq!(back.data.len(), audio.len());
+            let worst = back.data.iter().zip(audio.iter()).map(|(a, b)| (a - b).abs()).fold(0.0f32, f32::max);
+            assert!(worst < 1e-5, "{worst}");
+        }
     }
 }

@@ -11,6 +11,7 @@
 //!
 //! Everything is deterministic for a given [`TrackSpec`] (seeded noise, no clocks).
 
+pub mod dataset;
 pub mod kit;
 pub mod practice;
 mod voice;
