@@ -1,10 +1,13 @@
 # Training MixIt's own stem model
 
-MixIt splits tracks into vocals, drums, bass and other with HTDemucs for now. HTDemucs's
-published weights were trained on music we have no licence to ship in a paid app, so the
-plan is to train our own four-stem model on data we are allowed to use and put it behind
-the same `stems-model` switch. This folder is the training side of that plan. Nothing here
-is part of the app or its build.
+MixIt is a personal app, so it can use the best open stem models that other people have
+trained (see `mixit-ml`). Training our own four-stem model is a longer-term project on top
+of that: a model tuned to the music we play, which we control end to end. This folder is
+the training side. Nothing here is part of the app or its build.
+
+Because the app is personal and not sold, research-only and non-commercial datasets
+(MUSDB18-HQ, MoisesDB) can be trained on. If MixIt is ever shared or sold, the data and the
+trained weights need a licence review first.
 
 The plan itself (which models, which data, the pass mark) is in the "MixIt stem separation
 model plan" doc in the project.
@@ -17,6 +20,7 @@ model plan" doc in the project.
 | `train.sh` | Runs a training: `trial`, `fast` (SCNet-large) or `quality` (BS-RoFormer). |
 | `configs/scnet_trial.yaml` | A tiny model for checking the pipeline on any computer. |
 | `slakh_to_stems.py` | Turns Slakh2100 into four-stem song folders. |
+| `moisesdb_to_stems.py` | Turns MoisesDB into four-stem song folders. |
 | `requirements.txt` | The Python packages the trainer needs for these runs. |
 
 The full runs use the toolkit's own settings (`config_musdb18_scnet_large.yaml` and
@@ -39,7 +43,7 @@ few hundred songs go a long way. `mixture` is only read when scoring.
 ### 1. Generated songs (free, unlimited, ours)
 
 ```sh
-mixit stems-dataset -o data/generated --songs 5000 --seed 1
+mixit stems-dataset -o data/generated --songs 300 --seed 1
 ```
 
 Random styles, tempos, keys and arrangements from `mixit-generator`; three songs in four
@@ -51,7 +55,8 @@ For a set to score a model on, add `--sung` so every song has a singer: a song w
 singing has nothing to score the vocals against, and drags the average far below zero.
 
 These are synthesised sounds, so on their own they teach a model to split MixIt's practice
-tracks, not real records. They are for pre-training and for checking the pipeline.
+tracks, not real records. A few hundred are plenty: they add dance styles and a singer to
+the mix of sources, and they are the quickest way to check the pipeline.
 
 ### 2. Slakh2100 (free, CC BY 4.0)
 
@@ -67,25 +72,50 @@ unpack it, then:
 Slakh has no singers, so its `vocals` files are silence. Check the licence text on the
 Zenodo page before training on it, and credit Slakh where the model's sources are listed.
 
-### 3. Bought multitracks (not started: this is the part that costs money)
+### 3. MUSDB18-HQ (free, research use; fine for a personal app)
 
-500 to 1,000 real songs with every part on its own file and a licence that names
-machine-learning training and shipping the trained model in a paid app. Each song is
-grouped into the same four files, with its source and licence written in `song.json`.
-Keep 50 of them out of training as the test that decides the pass mark.
+150 real songs with vocals, drums, bass and other: 100 to train on and 50 to test on, the
+test every published score uses. Download `musdb18hq.zip` (about 30 GB) from
+<https://zenodo.org/records/3338373>. Its `train` and `test` folders are already in the
+layout above (WAV files), so they need no converting:
 
-### Test sets (never trained on)
+```sh
+./train.sh quality ... /data/musdb18hq/train -- /data/musdb18hq/test
+```
 
-MUSDB18-HQ (research only) and MoisesDB (non-commercial) are only for scoring, so our
-numbers can be compared with published ones.
+Keep `test` out of training so our scores compare with the published ones.
+
+### 4. MoisesDB (free, non-commercial; fine for a personal app)
+
+240 real songs with singing, split into many instruments. Request it from
+<https://music.ai/research/> (a form, then a download link), unpack it, then:
+
+```sh
+./venv/bin/python moisesdb_to_stems.py /data/moisesdb/moisesdb_v0.1 data/moisesdb
+```
+
+Vocals, drums (with percussion) and bass are kept as they are; every other instrument
+goes into other.
+
+### 5. Bought multitracks (optional: this is the part that costs money)
+
+Real songs in the styles DJs play, with every part on its own file. For a personal app a
+normal stem-pack licence is enough. Each song is grouped into the same four files, with
+its source written in `song.json`.
+
+### Your own music (testing only)
+
+Finished MP3s or WAVs have no separate parts, so nothing can be learned from them, but they
+are the best test of all: split them with our model and with the downloaded one and
+listen.
 
 ## Running it
 
 ```sh
 ./setup.sh
 ./train.sh trial
-./train.sh fast data/generated data/slakh-train data/bought -- data/held-out
-./train.sh quality data/generated data/slakh-train data/bought -- data/held-out
+./train.sh fast /data/musdb18hq/train data/moisesdb data/slakh-train data/generated -- /data/musdb18hq/test
+./train.sh quality /data/musdb18hq/train data/moisesdb data/slakh-train data/generated -- /data/musdb18hq/test
 ```
 
 `trial` makes 40 generated songs and trains a tiny SCNet on them for a few minutes on the
@@ -99,6 +129,7 @@ long one.
 
 ## Still to do when the model is trained
 
-- Score it on MUSDB18-HQ, MoisesDB and the held-out bought songs against HTDemucs.
-- Export the network to ONNX (the spectrum steps before and after stay in Rust, in
-  `mixit-ml`), add it to `mixit-ml::stems` beside HTDemucs and check the speed targets.
+- Score it on the MUSDB18-HQ test songs against the downloaded models (BS-RoFormer SW,
+  HTDemucs), and listen to it on your own music.
+- Export the network to ONNX with the spectrum steps outside the graph, as the downloaded
+  RoFormer is (`mixit-ml::roformer` runs those steps in Rust), and add it beside it.
