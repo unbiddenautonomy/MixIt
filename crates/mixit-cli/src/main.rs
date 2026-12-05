@@ -387,6 +387,10 @@ struct StemsDatasetArgs {
     /// The dataset seed: the same seed and song number always make the same song.
     #[arg(long, default_value_t = 1)]
     seed: u64,
+    /// Give every song a singer. For sets a model is scored on: a song with no singing
+    /// has nothing to score the vocals against.
+    #[arg(long)]
+    sung: bool,
     /// File type: flac (24-bit, about half the size) or wav.
     #[arg(long, default_value = "flac")]
     format: String,
@@ -928,7 +932,8 @@ fn stems_dataset(ctx: &Ctx, a: StemsDatasetArgs) -> Result<()> {
     let done = std::sync::atomic::AtomicU64::new(0);
     let end = a.start + a.songs;
     let write_song = |i: u64| -> Result<()> {
-        let spec = song_spec(a.seed, i);
+        let mut spec = song_spec(a.seed, i);
+        spec.vocals |= a.sung;
         let g = mixit_generator::generate(&spec);
         let dir = a.output.join(format!("song-{i:06}"));
         for (name, stem) in TRAINING_STEMS.iter().zip(&g.stems) {

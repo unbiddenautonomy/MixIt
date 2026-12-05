@@ -159,7 +159,7 @@ mod tests {
     /// Song 0 of dataset seed 1 is loud techno, the track that came out at 2 GB.
     #[test]
     fn loud_24_bit_flac_is_smaller_than_wav_and_reads_back() {
-        let mut spec = song_spec(1, 0);
+        let spec = song_spec(1, 0);
         let g = generate(&spec);
         let path = std::env::temp_dir().join(format!("mixit-flac-size-{}.flac", std::process::id()));
         // The whole mix and the drums on their own both did.

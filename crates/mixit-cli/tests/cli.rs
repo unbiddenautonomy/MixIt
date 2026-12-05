@@ -97,3 +97,65 @@ fn errors_are_reported() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("not a key"));
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn stems_dataset_writes_songs_whose_parts_add_up() {
+    let d = tmp("stems");
+    let db = d.join("lib.db");
+    let out = d.join("set");
+    let o = out.to_string_lossy().into_owned();
+    run(
+        &["-q", "stems-dataset", "-o", &o, "--songs", "2", "--start", "3", "--seed", "9", "--sung", "--format", "wav"],
+        &db,
+    );
+    let mut songs: Vec<_> =
+        std::fs::read_dir(&out).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    songs.sort();
+    assert_eq!(songs, ["song-000003", "song-000004"]);
+
+    let song = out.join("song-000003");
+    let meta: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(song.join("song.json")).unwrap()).unwrap();
+    assert_eq!(meta["index"], 3);
+    assert_eq!(meta["seed"], 9);
+    assert_eq!(meta["spec"]["vocals"], true);
+    let read = |name: &str| mixit_io::decode::decode_file(&song.join(format!("{name}.wav"))).unwrap().data;
+    let mixture = read("mixture");
+    let parts = ["vocals", "drums", "bass", "other"].map(read);
+    for (name, p) in ["vocals", "drums", "bass", "other"].iter().zip(&parts) {
+        assert_eq!(p.len(), mixture.len(), "{name}");
+        assert!(p.iter().any(|v| v.abs() > 0.01), "{name} is silent");
+    }
+    let worst =
+        (0..mixture.len()).map(|i| (mixture[i] - parts.iter().map(|p| p[i]).sum::<f32>()).abs()).fold(0.0f32, f32::max);
+    assert!(worst < 1e-4, "{worst}");
+
+    // The same seed and song number make the same song.
+    let again = d.join("again");
+    run(
+        &[
+            "-q",
+            "stems-dataset",
+            "-o",
+            &again.to_string_lossy(),
+            "--songs",
+            "1",
+            "--start",
+            "3",
+            "--seed",
+            "9",
+            "--sung",
+            "--format",
+            "wav",
+        ],
+        &db,
+    );
+    assert_eq!(
+        std::fs::read(song.join("drums.wav")).unwrap(),
+        std::fs::read(again.join("song-000003/drums.wav")).unwrap()
+    );
+
+    let bad = bin().args(["stems-dataset", "-o", &o, "--format", "mp3"]).output().unwrap();
+    assert!(!bad.status.success());
+    let _ = std::fs::remove_dir_all(&d);
+}
