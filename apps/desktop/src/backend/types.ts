@@ -401,6 +401,8 @@ export interface Settings {
   /** Desktop: split stems with the trained model (downloaded once) instead of the quick split. */
   trainedStems?: boolean;
   /** Let a trained listener hear each track (downloaded once), for search by sound. */
+  /** Desktop: which trained splitter: the quick one, or the cleanest there is (very slow). */
+  stemModel?: "htdemucs" | "bs-roformer-sw";
   /** After the trained splitter, a larger model takes the vocals out more cleanly (slow). */
   cleanVocals?: boolean;
   soundSearch?: boolean;

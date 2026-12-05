@@ -2131,6 +2131,37 @@ fn trained_split(
         e => TrainedSplit::Unavailable(e.to_string()),
     };
     let store = ModelStore::new(&state.paths.models);
+    let splitting = format!("Splitting {title} into stems");
+    let (cleaner, best) = {
+        let s = state.settings.lock();
+        (s.clean_vocals, s.stem_model == "bs-roformer-sw")
+    };
+    // The best-quality splitter, when asked for. Its vocals score above the vocal
+    // splitter's, so cleaner vocals adds nothing to it. If it can't be had or run, the
+    // standard splitter below takes over.
+    if best {
+        use mixit_ml::models::BS_ROFORMER_SW;
+        let mb = BS_ROFORMER_SW.bytes / 1_000_000;
+        let slow = format!("Splitting {title} into stems with the best-quality splitter (slow)");
+        let found = store
+            .fetch(&BS_ROFORMER_SW, |p| {
+                progress(0.25 * p, format!("Getting the best-quality stem splitter ({mb} MB, only the first time)"));
+                running()
+            })
+            .and_then(|path| mixit_ml::bs_roformer::BsRoformerSw::load(&path))
+            .and_then(|mut model| {
+                progress(0.25, slow.clone());
+                mixit_ml::bs_roformer::split(&mut model, sr, audio, |p| {
+                    progress(0.25 + 0.75 * p, slow.clone());
+                    running()
+                })
+            });
+        match found {
+            Ok(s) => return Ok(([s.vocals, s.drums, s.bass], "bs-roformer-sw")),
+            Err(MlError::Cancelled) => return Err(TrainedSplit::Stopped),
+            Err(_) => {}
+        }
+    }
     let mb = HTDEMUCS.bytes / 1_000_000;
     let path = store
         .fetch(&HTDEMUCS, |p| {
@@ -2138,8 +2169,6 @@ fn trained_split(
             running()
         })
         .map_err(why)?;
-    let splitting = format!("Splitting {title} into stems");
-    let cleaner = state.settings.lock().clean_vocals;
     // With cleaner vocals the stem splitter takes the first half of the bar, the vocal
     // splitter the rest.
     let share = if cleaner { 0.35 } else { 0.75 };

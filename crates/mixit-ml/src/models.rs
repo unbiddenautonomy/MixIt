@@ -111,6 +111,23 @@ pub const MEL_ROFORMER: ModelInfo = ModelInfo {
              Training data not stated upstream.",
 };
 
+/// The best-quality stem splitter (BS-RoFormer SW, six stems): 4 s of 44.1 kHz stereo as
+/// a spectrogram in, six stems' spectrograms out. Weights stored at half precision.
+pub const BS_ROFORMER_SW: ModelInfo = ModelInfo {
+    id: "bs-roformer-sw",
+    name: "Best-quality stem splitter (BS-RoFormer SW)",
+    file: "bs_roformer_sw_6stem_fp16.onnx",
+    url: "https://huggingface.co/elicwhite/bs-roformer-sw-6stem-onnx/resolve/a744f80957374e1735ad70fa122670b7961da8cc/bs_roformer_sw_6stem_fp16.onnx",
+    sha256: "d3d2bac77a7023282cb5f35a5807179e34076b60589867b572275f1a8ec36444",
+    bytes: 352_778_874,
+    source: "BS-RoFormer (Lu et al., ByteDance) six-stem \"SW\" weights: ORIGIN UNKNOWN AND NO LICENCE. \
+             Nobody has said who trained them or on what; they circulate as BS-Rofo-SW-Fixed.ckpt \
+             (huggingface.co/enerjazzer/BS-ROFO-SW-Fixed, licence: unknown; see \
+             github.com/ZFTurbo/Music-Source-Separation-Training/issues/248). Model code by Phil Wang \
+             and ZFTurbo (MIT); ONNX export by elicwhite (huggingface.co/elicwhite/bs-roformer-sw-6stem-onnx, \
+             MIT for the export). Personal use only: review before MixIt is ever shared or sold.",
+};
+
 /// Every model MixIt knows about.
 /// Sound to notes (Basic Pitch): 2 s of 22.05 kHz mono in, how likely each piano key is
 /// sounding and starting in each of 172 frames out.
@@ -125,7 +142,8 @@ pub const BASIC_PITCH: ModelInfo = ModelInfo {
              Apache-2.0 code and weights (github.com/spotify/basic-pitch); the ONNX file it ships.",
 };
 
-pub const ALL: &[ModelInfo] = &[HTDEMUCS, CLAP_AUDIO, CLAP_TEXT, CLAP_TOKENIZER, BEAT_THIS, MEL_ROFORMER, BASIC_PITCH];
+pub const ALL: &[ModelInfo] =
+    &[HTDEMUCS, CLAP_AUDIO, CLAP_TEXT, CLAP_TOKENIZER, BEAT_THIS, MEL_ROFORMER, BASIC_PITCH, BS_ROFORMER_SW];
 
 /// The models folder.
 #[derive(Clone, Debug)]

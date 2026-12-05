@@ -12,6 +12,8 @@
 //!   into a pattern on the pads.
 //! * [`stems`]: HTDemucs, the trained four-stem splitter (vocals, drums, bass and the
 //!   rest).
+//! * [`bs_roformer`]: BS-RoFormer SW, the best-quality stem splitter: much cleaner than
+//!   HTDemucs and several times slower.
 //! * [`sound`]: CLAP, which describes how a track sounds, for search by sound, behind
 //!   the `sound` feature.
 //! * [`vocal_split`]: Mel-Band RoFormer, which takes the singing out of a track more
@@ -20,8 +22,10 @@
 //!   feature.
 
 pub mod beats;
+pub mod bs_roformer;
 pub mod models;
 pub mod notes;
+pub mod roformer;
 pub mod sound;
 pub mod stems;
 pub mod vocal_split;
