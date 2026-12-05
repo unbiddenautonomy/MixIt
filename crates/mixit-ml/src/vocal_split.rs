@@ -18,7 +18,7 @@ use crate::{MlError, Result};
 pub const RATE: u32 = roformer::RATE;
 /// Samples in one piece (8 s).
 pub const CHUNK: usize = 352_800;
-const STFT: Stft = Stft { hop: 441, chunk: CHUNK };
+const STFT: Stft = Stft { n_fft: roformer::N_FFT, hop: 441, chunk: CHUNK, hann: true, normalized: false };
 /// Spectrogram frames in one piece.
 pub const FRAMES: usize = STFT.frames();
 

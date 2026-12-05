@@ -20,7 +20,7 @@ use crate::{MlError, Result};
 
 /// Samples in one piece (4 s): the length the graph was exported at.
 pub const CHUNK: usize = 176_400;
-const STFT: Stft = Stft { hop: 512, chunk: CHUNK };
+const STFT: Stft = Stft { n_fft: roformer::N_FFT, hop: 512, chunk: CHUNK, hann: true, normalized: false };
 /// Spectrogram frames in one piece.
 pub const FRAMES: usize = STFT.frames();
 /// One channel of one stem: `BINS × FRAMES`.
@@ -85,31 +85,10 @@ pub struct BsRoformerSw {
 
 impl BsRoformerSw {
     /// Loads the model file. It uses all but one of the processor's cores, so the audio
-    /// thread always has one to itself.
+    /// thread always has one to itself. A piece peaks at about 3.4 GB.
     #[cfg(feature = "onnx")]
     pub fn load(path: &Path) -> Result<BsRoformerSw> {
-        use ort::execution_providers::CPUExecutionProvider;
-        use ort::session::{Session, builder::GraphOptimizationLevel};
-        if !path.is_file() {
-            return Err(MlError::Missing);
-        }
-        let threads = std::thread::available_parallelism().map_or(1, |n| n.get().saturating_sub(1).max(1));
-        let e = |e: ort::Error| MlError::Run(e.to_string());
-        // Without the runtime's memory arena and planned buffers a piece peaks at about
-        // 3.4 GB; with them this model does not fit in a 16 GB computer's free memory.
-        let session = Session::builder()
-            .map_err(e)?
-            .with_execution_providers([CPUExecutionProvider::default().with_arena_allocator(false).build()])
-            .map_err(e)?
-            .with_memory_pattern(false)
-            .map_err(e)?
-            .with_optimization_level(GraphOptimizationLevel::Level3)
-            .map_err(e)?
-            .with_intra_threads(threads)
-            .map_err(e)?
-            .commit_from_file(path)
-            .map_err(e)?;
-        Ok(BsRoformerSw { session })
+        Ok(BsRoformerSw { session: roformer::session(path, roformer::spare_threads())? })
     }
 
     #[cfg(not(feature = "onnx"))]

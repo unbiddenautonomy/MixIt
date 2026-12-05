@@ -1,33 +1,40 @@
-//! The spectrum steps and piece-by-piece reading that band-split RoFormer models share.
+//! The spectrum steps and piece-by-piece reading that the spectrum-in, spectrum-out
+//! models share (the RoFormers and SCNet).
 //!
 //! These models are exported to ONNX without their STFT and inverse STFT (the ONNX
 //! runtime has no complex numbers), so both are done here exactly as the models'
-//! training code does them: `torch.stft` with a 2048-point periodic Hann window,
-//! unnormalised, centred with reflect padding, at the model's hop. A track is read in
-//! pieces of the model's fixed length, a new piece every half piece, each faded in and
-//! out over a tenth of its length, with the ends of the track mirrored out first, as
-//! ZFTurbo's `demix()` does.
+//! training code does them: `torch.stft`, centred with reflect padding, at the model's
+//! size and hop, with a periodic Hann window as long as the transform or none, and
+//! scaled or not, as the model was trained. A track is read in pieces of the model's fixed length, a
+//! new piece every half piece, each faded in and out over a tenth of its length, with
+//! the ends of the track mirrored out first, as ZFTurbo's `demix()` does.
 //!
-//! [`crate::vocal_split`] (Kim's Mel-Band RoFormer, vocals only) and [`crate::stems`]'s
-//! BS-RoFormer SW (six stems) both go through here.
+//! [`crate::vocal_split`] (Kim's Mel-Band RoFormer, vocals only), [`crate::bs_roformer`]
+//! (BS-RoFormer SW, six stems) and [`crate::scnet`] (SCNet XL IHF, four stems) all go
+//! through here.
 
 use crate::{MlError, Result};
 
 /// The rate every model here works at.
 pub const RATE: u32 = 44_100;
+/// The transform size the RoFormers use, and its bins.
 pub const N_FFT: usize = 2048;
 pub const BINS: usize = N_FFT / 2 + 1;
 
-/// The model's STFT: its hop and the fixed piece length it was exported at.
+/// The model's STFT: its size, its hop and the fixed piece length it was exported at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stft {
+    /// Points in each transform (and in its window).
+    pub n_fft: usize,
     pub hop: usize,
     /// Samples in one piece.
     pub chunk: usize,
-}
-
-fn hann() -> Vec<f64> {
-    (0..N_FFT).map(|i| 0.5 - 0.5 * (std::f64::consts::TAU * i as f64 / N_FFT as f64).cos()).collect()
+    /// A periodic Hann window, or none at all (what `torch.stft` does when it is given
+    /// no window, which is how SCNet was trained).
+    pub hann: bool,
+    /// Whether the spectrum is scaled by `1 / sqrt(n_fft)`, as `torch.stft` does with
+    /// `normalized=True`.
+    pub normalized: bool,
 }
 
 /// Mirrors `x` at its ends (without repeating the end sample), for index `i` from
@@ -49,32 +56,80 @@ pub(crate) fn reflect(x: &[f32], i: isize) -> f32 {
     x[i as usize]
 }
 
+/// Opens a model file for running on the processor with `threads` threads, without the
+/// runtime's memory arena and planned buffers: for models this size they hold several
+/// GB more than a piece needs at its peak, at no gain in speed.
+#[cfg(feature = "onnx")]
+pub(crate) fn session(path: &std::path::Path, threads: usize) -> Result<ort::session::Session> {
+    use ort::execution_providers::CPUExecutionProvider;
+    use ort::session::{Session, builder::GraphOptimizationLevel};
+    if !path.is_file() {
+        return Err(MlError::Missing);
+    }
+    let e = |e: ort::Error| MlError::Run(e.to_string());
+    Session::builder()
+        .map_err(e)?
+        .with_execution_providers([CPUExecutionProvider::default().with_arena_allocator(false).build()])
+        .map_err(e)?
+        .with_memory_pattern(false)
+        .map_err(e)?
+        .with_optimization_level(GraphOptimizationLevel::Level3)
+        .map_err(e)?
+        .with_intra_threads(threads)
+        .map_err(e)?
+        .commit_from_file(path)
+        .map_err(e)
+}
+
+/// All but one of the processor's cores, so the audio thread always has one to itself.
+#[cfg(feature = "onnx")]
+pub(crate) fn spare_threads() -> usize {
+    std::thread::available_parallelism().map_or(1, |n| n.get().saturating_sub(1).max(1))
+}
+
 impl Stft {
     /// Spectrogram frames in one piece.
     pub const fn frames(&self) -> usize {
         self.chunk / self.hop + 1
     }
 
+    /// Frequency bins in each frame.
+    pub const fn bins(&self) -> usize {
+        self.n_fft / 2 + 1
+    }
+
+    fn window(&self) -> Vec<f64> {
+        let n = self.n_fft;
+        if !self.hann {
+            return vec![1.0; n];
+        }
+        (0..n).map(|i| 0.5 - 0.5 * (std::f64::consts::TAU * i as f64 / n as f64).cos()).collect()
+    }
+
+    fn scale(&self) -> f64 {
+        if self.normalized { 1.0 / (self.n_fft as f64).sqrt() } else { 1.0 }
+    }
+
     /// One channel of one piece (`chunk` samples) to its spectrum: real and imaginary
-    /// parts, each `BINS × frames`, bin-major (`f * frames + t`).
+    /// parts, each `bins × frames`, bin-major (`f * frames + t`).
     pub fn forward(&self, x: &[f32]) -> (Vec<f32>, Vec<f32>) {
-        let frames = self.frames();
-        let window = hann();
+        let (frames, bins, scale) = (self.frames(), self.bins(), self.scale());
+        let window = self.window();
         let mut planner = realfft::RealFftPlanner::<f64>::new();
-        let fft = planner.plan_fft_forward(N_FFT);
+        let fft = planner.plan_fft_forward(self.n_fft);
         let mut buf = fft.make_input_vec();
         let mut spec = fft.make_output_vec();
-        let mut re = vec![0.0f32; BINS * frames];
-        let mut im = vec![0.0f32; BINS * frames];
+        let mut re = vec![0.0f32; bins * frames];
+        let mut im = vec![0.0f32; bins * frames];
         for t in 0..frames {
-            let start = (t * self.hop) as isize - (N_FFT / 2) as isize;
+            let start = (t * self.hop) as isize - (self.n_fft / 2) as isize;
             for (k, v) in buf.iter_mut().enumerate() {
                 *v = reflect(x, start + k as isize) as f64 * window[k];
             }
             fft.process(&mut buf, &mut spec).expect("sizes match the plan");
             for (f, z) in spec.iter().enumerate() {
-                re[f * frames + t] = z.re as f32;
-                im[f * frames + t] = z.im as f32;
+                re[f * frames + t] = (z.re * scale) as f32;
+                im[f * frames + t] = (z.im * scale) as f32;
             }
         }
         (re, im)
@@ -84,13 +139,15 @@ impl Stft {
     /// samples: overlap-added with the window and divided by the sum of its squares, as
     /// `torch.istft` does.
     pub fn inverse(&self, re: &[f32], im: &[f32]) -> Vec<f32> {
-        let frames = self.frames();
-        let window = hann();
+        let (frames, bins, n_fft) = (self.frames(), self.bins(), self.n_fft);
+        // Undoes the forward scaling and the transform's own gain in one.
+        let gain = 1.0 / (self.scale() * n_fft as f64);
+        let window = self.window();
         let mut planner = realfft::RealFftPlanner::<f64>::new();
-        let ifft = planner.plan_fft_inverse(N_FFT);
+        let ifft = planner.plan_fft_inverse(n_fft);
         let mut z = ifft.make_input_vec();
         let mut buf = ifft.make_output_vec();
-        let padded = self.chunk + N_FFT;
+        let padded = self.chunk + n_fft;
         let mut wsum = vec![0.0f64; padded];
         let mut acc = vec![0.0f64; padded];
         for t in 0..frames {
@@ -100,16 +157,16 @@ impl Stft {
             }
             // A real signal's spectrum has no imaginary part at 0 Hz and at Nyquist.
             z[0].im = 0.0;
-            z[BINS - 1].im = 0.0;
+            z[bins - 1].im = 0.0;
             ifft.process(&mut z, &mut buf).expect("sizes match the plan");
             for (k, (v, w)) in buf.iter().zip(&window).enumerate() {
-                acc[t * self.hop + k] += v / N_FFT as f64 * w;
+                acc[t * self.hop + k] += v * gain * w;
                 wsum[t * self.hop + k] += w * w;
             }
         }
         (0..self.chunk)
             .map(|i| {
-                let j = i + N_FFT / 2;
+                let j = i + n_fft / 2;
                 if wsum[j] > 1e-11 { (acc[j] / wsum[j]) as f32 } else { 0.0 }
             })
             .collect()
@@ -232,15 +289,30 @@ mod tests {
     }
 
     #[test]
-    fn the_spectrum_turns_back_into_the_same_sound_at_any_hop() {
-        for stft in [Stft { hop: 441, chunk: 352_800 }, Stft { hop: 512, chunk: 176_400 }] {
+    fn the_spectrum_turns_back_into_the_same_sound_at_any_size_and_hop() {
+        for stft in [
+            Stft { n_fft: N_FFT, hop: 441, chunk: 352_800, hann: true, normalized: false },
+            Stft { n_fft: N_FFT, hop: 512, chunk: 176_400, hann: true, normalized: false },
+            Stft { n_fft: 4096, hop: 1024, chunk: 486_400, hann: false, normalized: true },
+        ] {
             let x = tone(stft.chunk, 1_234.5, 1.0);
             let (re, im) = stft.forward(&x);
-            assert_eq!(re.len(), BINS * stft.frames());
+            assert_eq!(re.len(), stft.bins() * stft.frames());
             let y = stft.inverse(&re, &im);
             let err = x.iter().zip(&y).map(|(a, b)| (a - b).abs()).fold(0.0f32, f32::max);
             assert!(err < 1e-4, "hop {}: {err}", stft.hop);
         }
+    }
+
+    #[test]
+    fn a_scaled_spectrum_is_the_plain_one_over_the_root_of_its_size() {
+        let plain = Stft { n_fft: 4096, hop: 1024, chunk: 20_480, hann: false, normalized: false };
+        let scaled = Stft { normalized: true, ..plain };
+        let x = tone(plain.chunk, 440.0, 0.3);
+        let (a, _) = plain.forward(&x);
+        let (b, _) = scaled.forward(&x);
+        let worst = a.iter().zip(&b).map(|(a, b)| (a / 64.0 - b).abs()).fold(0.0f32, f32::max);
+        assert!(worst < 1e-5, "{worst}");
     }
 
     #[test]
