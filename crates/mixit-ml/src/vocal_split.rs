@@ -5,115 +5,42 @@
 //! other three.
 //!
 //! The ONNX graph is the network between the model's STFT and inverse STFT, so both are
-//! done here exactly as its training code does them (2048-point Hann window, hop 441,
-//! unnormalised, centred with reflect padding). A track is read in 8 s pieces every 4 s,
-//! each faded in and out over 0.8 s, and the ends of the track are mirrored out first, as
-//! the authors' `demix()` does.
+//! done in [`crate::roformer`] exactly as its training code does them (hop 441). A track
+//! is read in 8 s pieces every 4 s, each faded in and out over 0.8 s, and the ends of the
+//! track are mirrored out first, as the authors' `demix()` does.
 
 use std::path::Path;
 
+use crate::roformer::{self, BINS, Stft};
 use crate::{MlError, Result};
 
 /// The model's sample rate.
-pub const RATE: u32 = 44_100;
+pub const RATE: u32 = roformer::RATE;
 /// Samples in one piece (8 s).
 pub const CHUNK: usize = 352_800;
-/// A new piece every half piece.
-pub const STEP: usize = CHUNK / 2;
-/// Samples each piece fades in and out over.
-pub const FADE: usize = CHUNK / 10;
-const N_FFT: usize = 2048;
-const HOP: usize = 441;
-const BINS: usize = N_FFT / 2 + 1;
+const STFT: Stft = Stft { n_fft: roformer::N_FFT, hop: 441, chunk: CHUNK, hann: true, normalized: false };
 /// Spectrogram frames in one piece.
-pub const FRAMES: usize = CHUNK / HOP + 1;
-
-fn hann() -> Vec<f64> {
-    (0..N_FFT).map(|i| 0.5 - 0.5 * (std::f64::consts::TAU * i as f64 / N_FFT as f64).cos()).collect()
-}
-
-/// Mirrors `x` at its ends (without repeating the end sample), for index `i` from
-/// `-len` to `2 len`.
-fn reflect(x: &[f32], i: isize) -> f32 {
-    let n = x.len() as isize;
-    if n < 2 {
-        return x.first().copied().unwrap_or(0.0);
-    }
-    let mut i = i;
-    while i < 0 || i >= n {
-        if i < 0 {
-            i = -i;
-        }
-        if i >= n {
-            i = 2 * (n - 1) - i;
-        }
-    }
-    x[i as usize]
-}
+pub const FRAMES: usize = STFT.frames();
 
 /// The model's input for one piece of planar stereo (`left`, `right`, `CHUNK` each):
 /// `[4, BINS, FRAMES]` (left real, left imaginary, right real, right imaginary).
 pub fn spectrum(left: &[f32], right: &[f32]) -> Vec<f32> {
-    let window = hann();
-    let mut planner = realfft::RealFftPlanner::<f64>::new();
-    let fft = planner.plan_fft_forward(N_FFT);
-    let mut buf = fft.make_input_vec();
-    let mut spec = fft.make_output_vec();
-    let mut out = vec![0.0f32; 4 * BINS * FRAMES];
-    for (c, x) in [left, right].into_iter().enumerate() {
-        for t in 0..FRAMES {
-            let start = (t * HOP) as isize - (N_FFT / 2) as isize;
-            for (k, v) in buf.iter_mut().enumerate() {
-                *v = reflect(x, start + k as isize) as f64 * window[k];
-            }
-            fft.process(&mut buf, &mut spec).expect("sizes match the plan");
-            for (f, z) in spec.iter().enumerate() {
-                out[((2 * c) * BINS + f) * FRAMES + t] = z.re as f32;
-                out[((2 * c + 1) * BINS + f) * FRAMES + t] = z.im as f32;
-            }
-        }
+    let mut out = Vec::with_capacity(4 * BINS * FRAMES);
+    for x in [left, right] {
+        let (re, im) = STFT.forward(x);
+        out.extend_from_slice(&re);
+        out.extend_from_slice(&im);
     }
     out
 }
 
 /// Back from the model's output (`[4, BINS, FRAMES]`) to planar stereo, `CHUNK` samples
-/// a side: the inverse of [`spectrum`], overlap-added with the window and divided by the
-/// sum of its squares.
+/// a side: the inverse of [`spectrum`].
 pub fn waveform(spec: &[f32]) -> [Vec<f32>; 2] {
-    let window = hann();
-    let mut planner = realfft::RealFftPlanner::<f64>::new();
-    let ifft = planner.plan_fft_inverse(N_FFT);
-    let mut z = ifft.make_input_vec();
-    let mut buf = ifft.make_output_vec();
-    let padded = CHUNK + N_FFT;
-    let mut wsum = vec![0.0f64; padded];
-    for t in 0..FRAMES {
-        for (k, w) in window.iter().enumerate() {
-            wsum[t * HOP + k] += w * w;
-        }
-    }
-    let mut out = [vec![0.0f32; CHUNK], vec![0.0f32; CHUNK]];
-    for (c, o) in out.iter_mut().enumerate() {
-        let mut acc = vec![0.0f64; padded];
-        for t in 0..FRAMES {
-            for (f, v) in z.iter_mut().enumerate() {
-                v.re = spec[((2 * c) * BINS + f) * FRAMES + t] as f64;
-                v.im = spec[((2 * c + 1) * BINS + f) * FRAMES + t] as f64;
-            }
-            // A real signal's spectrum has no imaginary part at 0 Hz and at Nyquist.
-            z[0].im = 0.0;
-            z[BINS - 1].im = 0.0;
-            ifft.process(&mut z, &mut buf).expect("sizes match the plan");
-            for (k, v) in buf.iter().enumerate() {
-                acc[t * HOP + k] += v / N_FFT as f64 * window[k];
-            }
-        }
-        for (i, s) in o.iter_mut().enumerate() {
-            let j = i + N_FFT / 2;
-            *s = if wsum[j] > 1e-11 { (acc[j] / wsum[j]) as f32 } else { 0.0 };
-        }
-    }
-    out
+    let plane = BINS * FRAMES;
+    [0, 1].map(|c| {
+        STFT.inverse(&spec[2 * c * plane..(2 * c + 1) * plane], &spec[(2 * c + 1) * plane..(2 * c + 2) * plane])
+    })
 }
 
 /// Takes the vocals out of one piece's spectrum.
@@ -122,95 +49,32 @@ pub trait VocalNet {
     fn vocals(&mut self, spec: &[f32]) -> Result<Vec<f32>>;
 }
 
-/// The weight of each sample of a piece: a linear fade in and out over [`FADE`], except
-/// at the very start of the first piece and the end of the last.
-fn weight(i: usize, first: bool, last: bool) -> f32 {
-    if !first && i < FADE {
-        return i as f32 / (FADE - 1) as f32;
-    }
-    if !last && i >= CHUNK - FADE {
-        return (CHUNK - 1 - i) as f32 / (FADE - 1) as f32;
-    }
-    1.0
-}
-
 /// The vocals of interleaved stereo `audio` at `sample_rate`, interleaved at the same
 /// rate and length. `progress` gets 0..1 after each piece and returns false to stop.
 pub fn vocals(
     model: &mut dyn VocalNet,
     sample_rate: u32,
     audio: &[f32],
-    mut progress: impl FnMut(f32) -> bool,
+    progress: impl FnMut(f32) -> bool,
 ) -> Result<Vec<f32>> {
-    let frames = audio.len() / 2;
-    let resampled;
-    let at_rate: &[f32] = if sample_rate == RATE {
-        audio
-    } else {
-        resampled =
-            mixit_io::resample_interleaved(audio, 2, sample_rate, RATE).map_err(|e| MlError::Run(e.to_string()))?;
-        &resampled
-    };
-    let n0 = at_rate.len() / 2;
-    let planar: [Vec<f32>; 2] = [0, 1].map(|c| (0..n0).map(|i| at_rate[2 * i + c]).collect());
-    // The ends mirrored out by the part of a piece that isn't the next one's, so every
-    // sample of the track is heard in the middle of some piece.
-    let border = CHUNK - STEP;
-    let padded = n0 > 2 * border;
-    let mix: [Vec<f32>; 2] = if padded {
-        planar.clone().map(|x| (0..n0 + 2 * border).map(|i| reflect(&x, i as isize - border as isize)).collect())
-    } else {
-        planar
-    };
-    let n = mix[0].len();
-    let starts: Vec<usize> = (0..n).step_by(STEP).collect();
-    let mut sum = [vec![0.0f32; n], vec![0.0f32; n]];
-    let mut count = vec![0.0f32; n];
-    let mut piece = [vec![0.0f32; CHUNK], vec![0.0f32; CHUNK]];
-    for (k, &start) in starts.iter().enumerate() {
-        let len = CHUNK.min(n - start);
-        for c in 0..2 {
-            let part = &mix[c][start..start + len];
-            for i in 0..CHUNK {
-                piece[c][i] = if i < len {
-                    part[i]
-                } else if len > CHUNK / 2 + 1 {
-                    // A short last piece is mirrored out to length, else filled with silence.
-                    reflect(part, i as isize)
-                } else {
-                    0.0
-                };
+    let mut stems = roformer::demix(
+        CHUNK,
+        sample_rate,
+        audio,
+        |left, right| {
+            let out = model.vocals(&spectrum(left, right))?;
+            if out.len() != 4 * BINS * FRAMES {
+                return Err(MlError::Run(format!(
+                    "the vocal model gave {} values, not {}",
+                    out.len(),
+                    4 * BINS * FRAMES
+                )));
             }
-        }
-        let out = model.vocals(&spectrum(&piece[0], &piece[1]))?;
-        if out.len() != 4 * BINS * FRAMES {
-            return Err(MlError::Run(format!("the vocal model gave {} values, not {}", out.len(), 4 * BINS * FRAMES)));
-        }
-        let y = waveform(&out);
-        let (first, last) = (k == 0, start + CHUNK >= n);
-        for i in 0..len {
-            let w = weight(i, first, last);
-            for c in 0..2 {
-                sum[c][start + i] += y[c][i] * w;
-            }
-            count[start + i] += w;
-        }
-        if !progress((k + 1) as f32 / starts.len() as f32) {
-            return Err(MlError::Cancelled);
-        }
-    }
-    let off = if padded { border } else { 0 };
-    let mut out = vec![0.0f32; 2 * n0];
-    for i in 0..n0 {
-        let w = count[off + i].max(1e-8);
-        out[2 * i] = sum[0][off + i] / w;
-        out[2 * i + 1] = sum[1][off + i] / w;
-    }
-    if sample_rate != RATE {
-        out = mixit_io::resample_interleaved(&out, 2, RATE, sample_rate).map_err(|e| MlError::Run(e.to_string()))?;
-    }
-    out.resize(2 * frames, 0.0);
-    Ok(out)
+            Ok(vec![waveform(&out)])
+        },
+        progress,
+    )?;
+    Ok(stems.pop().unwrap_or_default())
 }
 
 /// Mel-Band RoFormer loaded.

@@ -25,3 +25,6 @@ torch-log-wmse==1.1.0
 torchmetrics==0.11.4
 tqdm==4.70.1
 wandb==0.31.3
+# For export_scnet_onnx.py (a trained model to the file MixIt runs).
+onnx==1.23.2
+onnxruntime==1.32.0

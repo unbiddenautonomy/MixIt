@@ -293,6 +293,7 @@ export class DemoBackend implements Backend {
     makeTrack: true,
     makeTrackFolder: null,
     cleanVocals: false,
+    stemModel: "htdemucs",
     ask: true,
     checkUpdates: true,
     trainedStems: true,
