@@ -21,7 +21,8 @@ model plan" doc in the project.
 | `configs/scnet_trial.yaml` | A tiny model for checking the pipeline on any computer. |
 | `slakh_to_stems.py` | Turns Slakh2100 into four-stem song folders. |
 | `moisesdb_to_stems.py` | Turns MoisesDB into four-stem song folders. |
-| `requirements.txt` | The Python packages the trainer needs for these runs. |
+| `export_scnet_onnx.py` | Turns a trained SCNet into the file MixIt runs. |
+| `requirements.txt` | The Python packages the trainer and the exporter need. |
 
 The full runs use the toolkit's own settings (`config_musdb18_scnet_large.yaml` and
 `config_musdb18_bs_roformer.yaml`), which are the ones its published scores come from.
@@ -127,9 +128,29 @@ two weeks of rented graphics cards per model; a short run on generated songs and
 the rented machine is the way to turn that guess into a number before paying for the
 long one.
 
+## From a trained model to MixIt
+
+```sh
+./venv/bin/python export_scnet_onnx.py CONFIG.yaml WEIGHTS.ckpt scnet.onnx
+MIXIT_SCNET_MODEL=$PWD/scnet.onnx MIXIT_HTDEMUCS_MODEL=/path/to/htdemucs_fp16weights.onnx \
+  MIXIT_STEMS_SONG=/data/musdb18hq/test/"Al James - Schoolboy Facination" \
+  cargo test -p mixit-ml --release --test scnet -- --nocapture
+```
+
+The first line writes the network without its spectrum steps (MixIt does those in Rust,
+`mixit-ml::roformer`) and checks the file against the original model; `scnet.json`
+beside it has its size and SHA-256. It works for the fast model's settings and for
+published SCNets with the same 11 s piece, such as SCNet XL IHF. The second runs the
+file through MixIt's own code (`mixit-ml::scnet`) on a generated track and half a minute
+of a real song, next to HTDemucs, and prints each part's score. Nothing in the app
+offers an SCNet yet.
+
+The quality model (BS-RoFormer) has no exporter here yet; the downloaded BS-RoFormer SW
+shows the shape its file needs (`mixit-ml::bs_roformer`).
+
 ## Still to do when the model is trained
 
 - Score it on the MUSDB18-HQ test songs against the downloaded models (BS-RoFormer SW,
-  HTDemucs), and listen to it on your own music.
-- Export the network to ONNX with the spectrum steps outside the graph, as the downloaded
-  RoFormer is (`mixit-ml::roformer` runs those steps in Rust), and add it beside it.
+  SCNet XL IHF, HTDemucs), and listen to it on your own music.
+- Put the exported file somewhere MixIt can download it from, add it to
+  `mixit-ml::models` with its SHA-256, and offer it in Settings > Stems.
