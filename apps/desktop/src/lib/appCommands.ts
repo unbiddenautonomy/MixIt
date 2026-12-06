@@ -35,6 +35,8 @@ import { showReport, useReport } from "../components/feedback/MixReport";
 import { startTour } from "../guide/tour";
 import { openEditor } from "../components/editor/TrackEditor";
 import { redoLibrary, undoLibrary } from "./libraryUndo";
+import { browse } from "./browse";
+import { loadOnDeck } from "../components/deck/Deck";
 
 export async function updateSettings(patch: Partial<Settings>) {
   const cur = useApp.getState().settings;
@@ -144,6 +146,10 @@ export function runApp(id: string): boolean {
   switch (p[1]) {
     case "palette":
       s.set({ paletteOpen: !s.paletteOpen });
+      return true;
+    case "browse_down":
+    case "browse_up":
+      browse(p[1] === "browse_down" ? 1 : -1);
       return true;
     case "settings":
       s.set({ settingsOpen: true });
@@ -299,6 +305,22 @@ export function runCommand(run: string, arg?: number[]) {
 export function handleShortcut(id: string): boolean {
   if (id === "global.record") {
     toggleRecording();
+    return true;
+  }
+  // A controller's Load button: the track picked in the library goes on that deck.
+  const load = /^deck\.([A-D])\.load$/.exec(id);
+  if (load) {
+    const trackId = useLibrary.getState().selected[0];
+    if (trackId == null) toast.message("Pick a track in the library first, then load it.");
+    else void loadOnDeck(load[1].charCodeAt(0) - 65, trackId);
+    return true;
+  }
+  // Deleting a hot cue also takes it off the track in the library.
+  const del = /^deck\.([A-D])\.hotcue\.(\d+)\.delete$/.exec(id);
+  if (del) {
+    const deck = del[1].charCodeAt(0) - 65;
+    const slot = Number(del[2]) - 1;
+    if (useApp.getState().decks[deck]?.detail.cues.some((c) => c.role === "hot" && c.slot === slot)) void backend().deleteHotCue(deck, slot).catch(() => undefined);
     return true;
   }
   const m = /^deck\.([A-D])\.hotcue\.(\d)$/.exec(id);

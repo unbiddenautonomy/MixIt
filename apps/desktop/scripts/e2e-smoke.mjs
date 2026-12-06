@@ -849,6 +849,30 @@ try {
     await page.waitForFunction(() => !window.mixit.useApp.getState().mixer.stems[0].mute.some(Boolean), null, { timeout: 3000 });
   });
 
+  await step("a controller is taught by clicking a control on screen and moving one", async () => {
+    // The demo's pretend controller.
+    await page.goto(`${base}?demo&controller`);
+    await page.waitForFunction(() => window.mixit && window.mixit.useApp.getState().registry.length > 0, null, { timeout: 30_000 });
+    await sleep(800);
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => window.mixit.useApp.getState().set({ settingsOpen: true, settingsTab: "controllers" }));
+    await page.waitForSelector('[data-testid="controller"] >> text=Demo controller', { timeout: 5000 });
+    await page.waitForSelector("text=doesn't know this controller yet", { timeout: 3000 });
+    await page.click('[data-testid="teach-controls"]');
+    await page.waitForSelector('[data-testid="learn-bar"] >> text=Click a control on screen', { timeout: 3000 });
+    // Clicking Play picks it instead of playing.
+    await page.click('[data-action="deck.A.play"]');
+    await page.waitForSelector('[data-testid="learn-bar"] >> text=Now move the control', { timeout: 3000 });
+    expect(!(await page.evaluate(() => window.mixit.useTelemetry.getState().t.decks[0]?.playing)), "Play played while being picked");
+    await page.waitForSelector('[data-testid="learn-bar"] >> text=Click a control on screen', { timeout: 3000 });
+    await page.click('[data-testid="learn-done"]');
+    await page.waitForSelector('[data-testid="learn-bar"]', { state: "detached", timeout: 3000 });
+    await page.evaluate(() => window.mixit.useApp.getState().set({ settingsOpen: true, settingsTab: "controllers" }));
+    await page.waitForSelector('[data-testid="controller"] >> text=Taught by you', { timeout: 3000 });
+    await page.waitForSelector('[data-testid="controller"] >> text=note 1 0x10', { timeout: 3000 });
+    await page.keyboard.press("Escape");
+  });
+
   await step("no errors in the console", async () => {
     expect(errors.length === 0, errors.slice(0, 5).join(" | "));
   });

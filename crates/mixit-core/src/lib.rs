@@ -17,6 +17,7 @@ pub mod actions;
 pub mod beatgrid;
 pub mod ids;
 pub mod key;
+pub mod midi;
 pub mod params;
 pub mod quantize;
 pub mod tempo_map;

@@ -18,6 +18,8 @@ hound.workspace = true
 thiserror.workspace = true
 serde.workspace = true
 dirs.workspace = true
+crossbeam-channel.workspace = true
+midir.workspace = true
 mixit-ml = { path = "../mixit-ml", default-features = false, optional = true }
 
 [features]

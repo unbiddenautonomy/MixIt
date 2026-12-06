@@ -384,8 +384,10 @@ export interface Settings {
   knobDrag?: "linear" | "aim" | "turn";
   /** Draws the main window from the new layout (a preview while it is being built). */
   layoutEngine?: boolean;
-  /** A DJ controller is plugged in (said by the person; MixIt can't tell yet). The layout keeps its folds apart for each. */
+  /** A DJ controller is plugged in: set when MixIt connects one it knows, or by the person. The layout keeps its folds apart for each. */
   controllerConnected?: boolean;
+  /** Connects DJ controllers (MIDI) as they are plugged in (on unless turned off). */
+  midi?: boolean;
   /** Raising a channel fader from the bottom starts its deck; closing it stops and goes back to the cue. */
   faderStart?: boolean;
   /** Loops the end of the only track playing so the music never stops (on unless turned off). */
@@ -521,6 +523,41 @@ export type ActionInput =
   | { type: "value"; value: number }
   | { type: "set"; value: boolean }
   | { type: "choice"; value: number };
+
+/** A DJ controller MixIt has connected. */
+export interface MidiDevice {
+  port: string;
+  /** Its mapping's name (the port's own name for a controller MixIt does not know). */
+  name: string;
+  /** A built-in or saved mapping matched it, or controls were taught on it. */
+  known: boolean;
+  controls: number;
+  lights: number;
+  /** Controls taught by moving them: "note 1 0x0B" → action id. */
+  learned: { control: string; action: string }[];
+}
+
+export interface MidiStatus {
+  enabled: boolean;
+  devices: MidiDevice[];
+  /** What the next control moved will drive, while learning. */
+  learning: string | null;
+  /** Controllers that would not open, with why. */
+  errors: string[];
+}
+
+/** A controller's action. `sent`: the engine has it already, the UI only mirrors it. */
+export interface MidiAction {
+  id: string;
+  input: ActionInput;
+  sent: boolean;
+}
+
+export interface MidiLearned {
+  target: string;
+  control: string;
+  device: string;
+}
 
 export interface TransitionInfo {
   id: string;

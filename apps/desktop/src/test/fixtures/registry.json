@@ -892,6 +892,14 @@
   },
   {
     "group": "Deck A",
+    "id": "deck.A.load",
+    "kind": {
+      "type": "trigger"
+    },
+    "label": "Load the selected track"
+  },
+  {
+    "group": "Deck A",
     "id": "deck.A.grid.set_downbeat",
     "kind": {
       "type": "trigger"
@@ -2432,6 +2440,14 @@
       "type": "trigger"
     },
     "label": "Eject"
+  },
+  {
+    "group": "Deck B",
+    "id": "deck.B.load",
+    "kind": {
+      "type": "trigger"
+    },
+    "label": "Load the selected track"
   },
   {
     "group": "Deck B",
@@ -3978,6 +3994,14 @@
   },
   {
     "group": "Deck C",
+    "id": "deck.C.load",
+    "kind": {
+      "type": "trigger"
+    },
+    "label": "Load the selected track"
+  },
+  {
+    "group": "Deck C",
     "id": "deck.C.grid.set_downbeat",
     "kind": {
       "type": "trigger"
@@ -5518,6 +5542,14 @@
       "type": "trigger"
     },
     "label": "Eject"
+  },
+  {
+    "group": "Deck D",
+    "id": "deck.D.load",
+    "kind": {
+      "type": "trigger"
+    },
+    "label": "Load the selected track"
   },
   {
     "group": "Deck D",
@@ -7477,6 +7509,22 @@
       "type": "trigger"
     },
     "label": "Mix feedback"
+  },
+  {
+    "group": "App",
+    "id": "app.browse_down",
+    "kind": {
+      "type": "trigger"
+    },
+    "label": "Next track in the library"
+  },
+  {
+    "group": "App",
+    "id": "app.browse_up",
+    "kind": {
+      "type": "trigger"
+    },
+    "label": "Previous track in the library"
   },
   {
     "group": "App",

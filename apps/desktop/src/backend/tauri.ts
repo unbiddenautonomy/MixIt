@@ -243,6 +243,13 @@ export class TauriBackend implements Backend {
   onHistoryChanged(cb: () => void) { return sub("history-changed", cb); }
   onAudioStatus(cb: (s: T.AudioStatus) => void) { return sub("audio-status", cb); }
   onError(cb: (m: string) => void) { return sub("error", cb); }
+  midiStatus() { return invoke<T.MidiStatus>("midi_status"); }
+  midiLearn(target: string, shift: boolean | null = null) { return invoke<void>("midi_learn", { target, shift }); }
+  midiLearnCancel() { return invoke<void>("midi_learn_cancel"); }
+  midiForget(name: string, control: string | null) { return invoke<void>("midi_forget", { name, control }); }
+  onMidi(cb: (a: T.MidiAction[]) => void) { return sub("midi", cb); }
+  onMidiDevices(cb: (s: T.MidiStatus) => void) { return sub("midi-devices", cb); }
+  onMidiLearned(cb: (l: T.MidiLearned) => void) { return sub("midi-learned", cb); }
   splitStems(trackId: number) { return invoke<void>("stems_split", { trackId }); }
   cancelStems() { return invoke<void>("stems_cancel"); }
 

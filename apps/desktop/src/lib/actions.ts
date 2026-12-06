@@ -38,8 +38,9 @@ export async function tap(id: string) {
   await release(id);
 }
 
-/** Keeps the mixer store in step with actions from any source (keys, palette, coach). */
-function mirror(id: string, input: ActionInput) {
+/** Keeps the mixer store in step with actions from any source (keys, palette, coach, a
+ * DJ controller, whose actions reach the engine without passing through `act`). */
+export function mirror(id: string, input: ActionInput) {
   const p = id.split(".");
   const s = useApp.getState();
   const v = input.type === "value" || input.type === "choice" ? input.value : input.type === "set" ? Number(input.value) : null;

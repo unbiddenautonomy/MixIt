@@ -262,6 +262,16 @@ textarea,
   background: transparent;
 }
 
+/* Teaching a DJ controller: every control can be picked by clicking it. */
+.midi-learn-pick [data-action] {
+  cursor: crosshair;
+}
+.midi-learn-pick [data-action]:hover {
+  outline: 2px dashed rgba(245, 158, 11, 0.9);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 /* Explain mode: a soft ring around every control that has an explanation. */
 .explain-ring {
   outline: 1px dashed rgba(56, 189, 248, 0.55);

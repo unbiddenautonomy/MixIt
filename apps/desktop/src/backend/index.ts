@@ -5,6 +5,9 @@
 import type { BackupInfo, FinishTarget, MakeRequest, MakeStatus, PadNotes, BuildSetRequest, SessionDto, SoundMatch, SoundSearchStatus, UpdateStatus, TagDto,
   ActionInput,
   AppInfo,
+  MidiAction,
+  MidiLearned,
+  MidiStatus,
   AudioStatus,
   AutomixRequest,
   DeckInfo,
@@ -272,6 +275,19 @@ export interface Backend {
   onHistoryChanged(cb: () => void): Unlisten;
   onAudioStatus(cb: (s: AudioStatus) => void): Unlisten;
   onError(cb: (message: string) => void): Unlisten;
+
+  // DJ controllers (desktop app; the browser has none yet).
+  /** The controllers connected now. */
+  midiStatus(): Promise<MidiStatus>;
+  /** The next control moved on a controller will drive `target` (a control's id, or jog.A, jog.A.touch, jog.A.bend, jog.A.search, shift). */
+  midiLearn(target: string, shift?: boolean | null): Promise<void>;
+  midiLearnCancel(): Promise<void>;
+  /** Forgets one taught control ("note 1 0x0B"), or all of them, on the controller mapping called `name`. */
+  midiForget(name: string, control: string | null): Promise<void>;
+  /** What a controller did (engine actions already sent, and those for the app). */
+  onMidi(cb: (actions: MidiAction[]) => void): Unlisten;
+  onMidiDevices(cb: (s: MidiStatus) => void): Unlisten;
+  onMidiLearned(cb: (l: MidiLearned) => void): Unlisten;
 
   /** Splits a track into stems in the background (a "stems" job); decks playing it get them. */
   splitStems(trackId: number): Promise<void>;

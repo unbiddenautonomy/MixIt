@@ -5,6 +5,7 @@ import { enqueueIds } from "../autodj/AutoDj";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import clsx from "clsx";
+import { registerBrowser } from "../../lib/browse";
 import { AlertTriangle, ArrowDown, ArrowUp, Columns3, Loader2, Star } from "lucide-react";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
@@ -347,19 +348,25 @@ export function TrackTable() {
     } else s.set({ selected: [id], anchor: i, inspect: id });
   };
 
-  // Arrow keys move the selection; Enter loads into the target deck.
+  // Arrow keys (and a controller's browse knob) move the selection; Enter loads into
+  // the target deck.
   useEffect(() => {
-    const el = parent.current;
-    if (!el) return;
-    const onKey = (e: KeyboardEvent) => {
+    const move = (step: number) => {
       const s = useLibrary.getState();
       const cur = s.anchor ?? -1;
+      const i = Math.max(0, Math.min(sorted.length - 1, cur + step));
+      if (!sorted[i]) return;
+      s.set({ selected: [sorted[i].id], anchor: i, inspect: sorted[i].id });
+      v.scrollToIndex(i, { align: "auto" });
+    };
+    const unregister = registerBrowser(move);
+    const el = parent.current;
+    if (!el) return unregister;
+    const onKey = (e: KeyboardEvent) => {
+      const s = useLibrary.getState();
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        const i = Math.max(0, Math.min(sorted.length - 1, cur + (e.key === "ArrowDown" ? 1 : -1)));
-        if (!sorted[i]) return;
-        s.set({ selected: [sorted[i].id], anchor: i, inspect: sorted[i].id });
-        v.scrollToIndex(i, { align: "auto" });
+        move(e.key === "ArrowDown" ? 1 : -1);
       } else if (e.key === "Enter" && s.selected[0] != null) {
         e.preventDefault();
         const deck = e.shiftKey ? (useApp.getState().targetDeck + 1) % deckCount() : useApp.getState().targetDeck;
@@ -367,7 +374,10 @@ export function TrackTable() {
       }
     };
     el.addEventListener("keydown", onKey);
-    return () => el.removeEventListener("keydown", onKey);
+    return () => {
+      el.removeEventListener("keydown", onKey);
+      unregister();
+    };
   }, [sorted, v]);
 
   const header = (c: Column, i: number) => (
