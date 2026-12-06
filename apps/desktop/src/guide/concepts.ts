@@ -142,11 +142,12 @@ export const CONCEPTS: Concept[] = [
     id: "dj-controller",
     title: "Playing with a DJ controller",
     group: "Your screen",
-    summary: "Tell MixIt a controller is plugged in, so the screen makes room for what the controller doesn't have.",
+    summary: "Plug in a controller and its buttons, faders and jog wheels play MixIt. Teach it any controller MixIt doesn't know.",
     body: [
-      "A DJ controller has the mixer's knobs and faders on it, so you don't need them on screen as well. Turn on Settings > Display > DJ controller (or type \"I'm using a DJ controller\" in the command palette) and the mixer folds away. Turn it off when you unplug it and the mixer comes back.",
-      "MixIt keeps what you fold apart for playing with and without a controller. Open the mixer while the controller is in and it stays open next time the controller is in, without changing how the screen looks when you play on the laptop alone.",
-      "MixIt can't tell by itself yet that a controller is plugged in, so it's a switch for now. The switch is shown while the new layout is on.",
+      "Plug a DJ controller in by USB and MixIt connects it by itself within a second; Settings > Controllers shows it. A Pioneer DDJ-FLX4 works straight away: Play, Cue and Sync, the mixer's faders, knobs and filters, the crossfader, the browse knob and Load buttons, the pads in every mode and the jog wheels, with its lights showing what the decks do.",
+      "The jog wheels: touch the top and turn it to scratch. Turn the rim (or the top without touching it) to nudge a playing track a little faster or slower until its beats line up with the other deck's. Hold Shift and turn to move quickly through the track; turning the wheel of a stopped deck moves through it a little at a time.",
+      "Any other controller can be taught. In Settings > Controllers press Teach controls, click a control on screen, then move the one on your controller that should drive it: a button, a fader, a knob or an endless knob, MixIt works out which. Teach as many as you like and press Done. The jog wheels and Shift are taught there too. What you teach is remembered for that controller, and the list there lets you forget any of it.",
+      "A controller has the mixer's knobs on it, so with the new layout on the mixer folds away while a controller MixIt knows is plugged in, and comes back when you unplug it. MixIt keeps what you fold apart for playing with and without a controller. Settings > Display > DJ controller (or \"I'm using a DJ controller\" in the command palette) says it by hand.",
     ],
   },
   {

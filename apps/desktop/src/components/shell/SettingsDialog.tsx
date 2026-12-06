@@ -15,7 +15,8 @@ import { ask } from "./Dialogs";
 import { Backups } from "./Backups";
 import { updateSettings } from "../../lib/appCommands";
 import { useApp } from "../../store/app";
-import { Segmented } from "../ui/Button";
+import { Btn, Segmented } from "../ui/Button";
+import { learnTarget, startLearn, targetName, useControllers } from "../../lib/controllers";
 import { addMusicFolder } from "../library/Library";
 import { KNOB_DRAG_MODES } from "../../lib/knobDrag";
 import { COACH_MODES, coachMode, coachSettings } from "./Coach";
@@ -46,6 +47,7 @@ export function SettingsDialog() {
                   ["audio", "Audio"],
                   ["mixing", "Mixing"],
                   ["display", "Display"],
+                  ["controllers", "Controllers"],
                   ["library", "Library"],
                   ["keys", "Shortcuts"],
                   ["about", "About"],
@@ -64,6 +66,9 @@ export function SettingsDialog() {
                 </Tabs.Content>
                 <Tabs.Content value="display">
                   <Display s={s} />
+                </Tabs.Content>
+                <Tabs.Content value="controllers">
+                  <Controllers s={s} />
                 </Tabs.Content>
                 <Tabs.Content value="library">
                   <LibrarySettings />
@@ -325,10 +330,105 @@ function Display({ s }: { s: Settings }) {
         )}
       </Field>
       {s.layoutEngine && (
-        <Field label="DJ controller" hint="Turn this on while a DJ controller is plugged in. The parts it has knobs for (the mixer) fold away to make room, and come back when you turn it off. What you fold is remembered apart for each. MixIt can't tell by itself yet.">
+        <Field label="DJ controller" hint="On while a DJ controller is plugged in: the parts it has knobs for (the mixer) fold away to make room, and come back when it's off. What you fold is remembered apart for each. MixIt turns it on by itself for a controller it knows (Settings > Controllers).">
           <Toggle on={!!s.controllerConnected} onChange={(v) => setController(v)} label="I'm playing with a DJ controller" />
         </Field>
       )}
+    </div>
+  );
+}
+
+const JOG_PARTS = [
+  ["", "Turn the top"],
+  [".touch", "Touch the top"],
+  [".bend", "Turn the rim"],
+  [".search", "Shift and turn"],
+] as const;
+
+function Controllers({ s }: { s: Settings }) {
+  const status = useControllers((st) => st.status);
+  const learning = useControllers((st) => st.learn);
+  const decks = Math.min(4, Math.max(2, s.decks ?? 2));
+  const teachJog = (target: string) => {
+    useApp.getState().set({ settingsOpen: false, settingsTab: null });
+    learnTarget(target);
+  };
+  const desktop = backend().kind === "tauri";
+  return (
+    <div data-testid="settings-controllers">
+      <Field label="DJ controllers" hint="Plug a controller in by USB and MixIt connects it within a second. Turn this off if another app needs the controller to itself.">
+        <Toggle on={s.midi !== false} onChange={(v) => updateSettings({ midi: v })} label="Connect DJ controllers" />
+      </Field>
+      <Field label="Plugged in">
+        {status.devices.length === 0 && (
+          <div className="text-zinc-500" data-testid="controllers-none">
+            {desktop ? "No controller plugged in." : "Controllers work in the desktop app for now."} MixIt knows the Pioneer DDJ-FLX4 out of the box; any other controller can be taught below.
+          </div>
+        )}
+        {status.devices.map((d) => (
+          <div key={d.port} className="flex flex-col gap-1.5 rounded-lg bg-white/[0.04] p-2.5" data-testid="controller">
+            <div className="flex items-center gap-2">
+              <span className="font-medium text-zinc-100">{d.name}</span>
+              {d.port !== d.name && <span className="truncate text-[11px] text-zinc-500">{d.port}</span>}
+            </div>
+            <div className="text-[12px] text-zinc-400">
+              {d.known
+                ? `Ready: ${d.controls} controls${d.lights ? ", with its lights" : ""}.`
+                : "MixIt doesn't know this controller yet. Teach it your controls: press Teach controls, click a control on screen, then move the one on your controller."}
+            </div>
+            {d.learned.length > 0 && (
+              <div className="flex flex-col gap-0.5">
+                <div className="text-[11px] text-zinc-500">Taught by you</div>
+                {d.learned.map((l) => (
+                  <div key={l.control} className="flex items-center gap-2 text-[12px]">
+                    <span className="min-w-0 flex-1 truncate text-zinc-200">{targetName(l.action)}</span>
+                    <span className="font-mono text-[11px] text-zinc-500">{l.control}</span>
+                    <button type="button" className="text-zinc-500 hover:text-red-300" onClick={() => void backend().midiForget(d.name, l.control)} aria-label={`Forget ${targetName(l.action)}`}>
+                      <X size={12} />
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="self-start text-[11px] text-zinc-400 underline-offset-2 hover:text-zinc-100 hover:underline"
+                  onClick={async () => {
+                    if (await ask({ title: `Forget what you taught ${d.name}?`, body: "Its controls go back to how MixIt knows them (or to nothing, for a controller MixIt doesn't know).", confirm: "Forget" })) void backend().midiForget(d.name, null);
+                  }}
+                >
+                  Forget all of it
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+        {status.errors.map((e) => (
+          <div key={e} className="text-[11px] text-amber-300">
+            Couldn't open {e}. Another app may be using it; close that app and plug the controller in again.
+          </div>
+        ))}
+      </Field>
+      <Field label="Teach controls" hint="Click a control on screen, then move the one on your controller that should drive it: a button, fader, knob or endless knob. Do as many as you like, then press Done. A control you teach replaces what was on it.">
+        <Btn size="sm" className="self-start" onClick={startLearn} disabled={status.devices.length === 0 || !!learning} data-testid="teach-controls">
+          Teach controls
+        </Btn>
+      </Field>
+      <Field label="Jog wheels" hint="Teach each wheel's parts here: turning the top scratches while you touch it, the rim nudges a playing track to line up the beats, and Shift with the wheel moves quickly through the track. Turn or touch the part when asked.">
+        <div className="flex flex-col gap-1.5">
+          {Array.from({ length: decks }, (_, i) => String.fromCharCode(65 + i)).map((L) => (
+            <div key={L} className="flex flex-wrap items-center gap-1.5">
+              <span className="w-14 text-zinc-400">Deck {L}</span>
+              {JOG_PARTS.map(([part, label]) => (
+                <Btn key={part} size="sm" tone="ghost" disabled={status.devices.length === 0} onClick={() => teachJog(`jog.${L}${part}`)}>
+                  {label}
+                </Btn>
+              ))}
+            </div>
+          ))}
+          <Btn size="sm" tone="ghost" className="self-start" disabled={status.devices.length === 0} onClick={() => teachJog("shift")}>
+            Shift button
+          </Btn>
+        </div>
+      </Field>
     </div>
   );
 }

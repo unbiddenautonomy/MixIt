@@ -627,6 +627,16 @@ pub fn registry(num_decks: usize, num_pads: usize) -> Vec<ActionSpec> {
         );
         b.add(id("eject"), "Eject", &g, trig(), "Unloads the track from this deck.", false, None, None);
         b.add(
+            id("load"),
+            "Load the selected track",
+            &g,
+            trig(),
+            "Loads the track picked in the library onto this deck (a DJ controller's Load button).",
+            false,
+            None,
+            None,
+        );
+        b.add(
             id("grid.set_downbeat"),
             "Set downbeat",
             &g,
@@ -1731,6 +1741,26 @@ pub fn registry(num_decks: usize, num_pads: usize) -> Vec<ActionSpec> {
         ActionKind::Trigger,
         "Shows how your last recorded mix went: what went well, what to work on, and every transition checked.",
         true,
+        None,
+        None,
+    );
+    b.add(
+        "app.browse_down",
+        "Next track in the library",
+        ag,
+        ActionKind::Trigger,
+        "Picks the track below in the library (a DJ controller's browse knob).",
+        false,
+        None,
+        None,
+    );
+    b.add(
+        "app.browse_up",
+        "Previous track in the library",
+        ag,
+        ActionKind::Trigger,
+        "Picks the track above in the library (a DJ controller's browse knob).",
+        false,
         None,
         None,
     );

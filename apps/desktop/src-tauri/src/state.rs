@@ -27,6 +27,8 @@ pub struct Paths {
     pub models: PathBuf,
     /// Tracks made with Make a track.
     pub made: PathBuf,
+    /// Controller mappings the person added (JSON files, read when a controller connects).
+    pub controllers: PathBuf,
 }
 
 impl Paths {
@@ -40,6 +42,7 @@ impl Paths {
             projects: d.music.join("Mixes"),
             practice: d.music.join("Practice"),
             made: d.music.join("Made"),
+            controllers: d.music.join("Controllers"),
             backups: d.backups,
             models: d.models,
         }
@@ -113,9 +116,12 @@ pub struct Settings {
     /// Draws the main window from the new layout, a preview while it is being built.
     /// Only the UI reads it.
     pub layout_engine: bool,
-    /// A DJ controller is plugged in, as the person says (MixIt can't tell by itself yet).
-    /// The layout folds what the controller has and keeps its folds apart. Only the UI reads it.
+    /// A DJ controller is plugged in: set when MixIt connects one it knows, or by the
+    /// person. The layout folds what the controller has and keeps its folds apart. Only
+    /// the UI reads it.
     pub controller_connected: bool,
+    /// Connects DJ controllers (MIDI) as they are plugged in.
+    pub midi: bool,
     /// Loops the end of the only track playing so the music never stops.
     pub safety_loop: bool,
     /// A text file that gets the track now playing, for streaming software to show.
@@ -179,6 +185,7 @@ impl Default for Settings {
             knob_drag: "linear".into(),
             layout_engine: false,
             controller_connected: false,
+            midi: true,
             safety_loop: true,
             now_playing_file: None,
             now_playing_format: crate::nowplaying::DEFAULT_FORMAT.into(),
@@ -264,6 +271,8 @@ pub struct AppState {
     /// Windows that show nothing live (a library on its own, or hidden): they get the
     /// engine's state a few times a second instead of every frame (`telemetry.rs`).
     pub telemetry_slow: Mutex<Vec<String>>,
+    /// The DJ controller thread's requests and status (`midi.rs`).
+    pub midi: crate::midi::MidiLink,
 }
 
 impl AppState {
@@ -296,6 +305,7 @@ impl AppState {
             next_token: Mutex::new(1),
             pads: Mutex::new(pads),
             telemetry_slow: Mutex::new(Vec::new()),
+            midi: crate::midi::MidiLink::default(),
         };
         state.apply_mixer_settings();
         state.apply_mic_settings();

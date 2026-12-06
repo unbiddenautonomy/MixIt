@@ -10,6 +10,7 @@ pub mod commands;
 pub mod dto;
 pub mod listen;
 pub mod make;
+pub mod midi;
 pub mod notes;
 pub mod nowplaying;
 pub mod sampler;
@@ -36,6 +37,7 @@ pub fn run() {
         .on_window_event(windows::on_window_event)
         .setup(|app| {
             telemetry::spawn(app.handle().clone());
+            midi::spawn(app.handle().clone());
             let _ = app.state::<state::AppState>().session();
             // The daily library backup, on its own connection so start-up does not wait.
             let st = app.state::<state::AppState>();
@@ -193,11 +195,16 @@ pub fn run() {
             windows::win_title,
             windows::win_list,
             windows::telemetry_rate,
+            midi::midi_status,
+            midi::midi_learn,
+            midi::midi_learn_cancel,
+            midi::midi_forget,
         ])
         .build(tauri::generate_context!())
         .expect("error while building MixIt")
-        .run(|_, event| {
+        .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
+                midi::quit(app);
                 make::stop_server();
             }
         });

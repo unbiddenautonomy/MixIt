@@ -25,6 +25,8 @@ import { BuildSetHost } from "./components/library/BuildSetDialog";
 import { MakeTrackHost } from "./components/library/MakeTrackDialog";
 import { TidyHost } from "./components/library/TidyDialog";
 import { SettingsDialog } from "./components/shell/SettingsDialog";
+import { LearnBar } from "./components/shell/LearnBar";
+import { installControllers } from "./lib/controllers";
 import { TrackEditor } from "./components/editor/TrackEditor";
 import { SoundEditor } from "./components/editor/SoundEditor";
 import { MixReportDialog } from "./components/feedback/MixReport";
@@ -160,6 +162,7 @@ export function App() {
           }),
           b.onError((m) => (!isMainWindow ? undefined : toast.error(m))),
           installKeyboard(handleShortcut),
+          installControllers(),
           isTauri() && platform.os === "mac" && isMainWindow
             ? installMacMenu({
                 registry: () => useApp.getState().registry,
@@ -231,6 +234,7 @@ export function App() {
       </div>
       <CommandPalette />
       <SettingsDialog />
+      <LearnBar />
       <TrackEditor />
       <SoundEditor />
       <MixReportDialog onEdit={(p) => void openCapturedMix(p)} />

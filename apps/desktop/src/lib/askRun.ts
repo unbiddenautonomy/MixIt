@@ -11,6 +11,7 @@ import { useTelemetry } from "../store/telemetry";
 import { act, choose, setOn, setValue, tap } from "./actions";
 import { runCommand, toggleRecording, updateSettings } from "./appCommands";
 import type { AskContext, AskStep, Understood } from "./ask";
+import { startLearn, useControllers } from "./controllers";
 import { bringHome, builtInLayout, editLayout, foldPart, openInNewWindow, sendToOtherScreen, setController } from "./layoutCommands";
 import type { BuiltIn } from "./layout/presets";
 import type { UnitId } from "./layout/model";
@@ -70,6 +71,11 @@ function runAppStep(id: string) {
       return;
     case "app.controller":
       setController(want ? on : undefined);
+      return;
+    case "app.teach_controller":
+      // With a controller plugged in, straight to picking a control; else its settings.
+      if (useControllers.getState().status.devices.length > 0) startLearn();
+      else s.set({ settingsOpen: true, settingsTab: "controllers" });
       return;
     case "app.view.pro":
     case "app.view.easy":

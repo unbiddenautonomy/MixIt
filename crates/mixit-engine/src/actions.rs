@@ -168,6 +168,12 @@ impl ActionDispatcher {
         }
     }
 
+    /// Where a toggle the engine does not report stands (the headphone cue buttons, the
+    /// mic's switches), as this dispatcher last set it.
+    pub fn toggle_state(&self, id: &str) -> bool {
+        self.toggles.get(id).copied().unwrap_or(false)
+    }
+
     fn toggle(current: bool, input: ActionInput, id: &str) -> Result<Option<bool>, ActionError> {
         Ok(match input {
             ActionInput::Press => Some(!current),
@@ -324,7 +330,7 @@ impl ActionDispatcher {
             ["key_shift"] => Self::value(input, id)?
                 .map(|v| dc(DeckCommand::SetKeyShift(v.clamp(-12.0, 12.0) as f32)))
                 .unwrap_or_default(),
-            ["key_sync"] => return Err(ActionError::NotEngine(id.into())),
+            ["key_sync"] | ["load"] => return Err(ActionError::NotEngine(id.into())),
             ["hotcue", n] => {
                 let n: u8 = n
                     .parse::<u8>()
@@ -771,6 +777,7 @@ mod tests {
                         a.id.starts_with("app.")
                             || a.id.contains(".grid.")
                             || a.id.ends_with("key_sync")
+                            || a.id.ends_with(".load")
                             || a.id.contains(".color")
                             || a.id == "mic.record",
                         "{} should reach the engine",

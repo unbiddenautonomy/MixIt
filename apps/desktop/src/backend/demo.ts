@@ -1097,6 +1097,52 @@ export class DemoBackend implements Backend {
     if (this.splitting !== null) window.clearInterval(this.splitting);
     this.splitting = null;
   }
+  // A pretend controller for trying the controller settings without one: open the
+  // demo with ?controller. Teaching a control takes the next of its buttons.
+  private midi: T.MidiStatus = {
+    enabled: true,
+    devices: typeof location !== "undefined" && /[?&]controller\b/.test(location.search) ? [{ port: "Demo controller", name: "Demo controller", known: false, controls: 0, lights: 0, learned: [] }] : [],
+    learning: null,
+    errors: [],
+  };
+  private midiNext = 0x10;
+  private midiTimer: number | null = null;
+  async midiStatus() {
+    return structuredClone(this.midi);
+  }
+  private midiChanged() {
+    this.emit("midi-devices", structuredClone(this.midi));
+  }
+  async midiLearn(target: string) {
+    if (this.midiTimer !== null) window.clearTimeout(this.midiTimer);
+    this.midi.learning = target;
+    this.midiChanged();
+    const dev = this.midi.devices[0];
+    if (!dev) return;
+    this.midiTimer = window.setTimeout(() => {
+      this.midiTimer = null;
+      if (this.midi.learning !== target) return;
+      const control = `note 1 0x${(this.midiNext++).toString(16).toUpperCase().padStart(2, "0")}`;
+      dev.learned = [...dev.learned.filter((l) => l.action !== target), { control, action: target }];
+      dev.known = true;
+      dev.controls = dev.learned.length;
+      this.midi.learning = null;
+      this.emit("midi-learned", { target, control, device: dev.name });
+      this.midiChanged();
+    }, 500);
+  }
+  async midiLearnCancel() {
+    this.midi.learning = null;
+    this.midiChanged();
+  }
+  async midiForget(name: string, control: string | null) {
+    for (const d of this.midi.devices.filter((d) => d.name === name)) {
+      d.learned = control ? d.learned.filter((l) => l.control !== control) : [];
+      d.controls = d.learned.length;
+      d.known = d.learned.length > 0;
+    }
+    this.midiChanged();
+  }
   async cancelJob() {}
 
   async trackDetail(id: number) {
@@ -2224,6 +2270,9 @@ export class DemoBackend implements Backend {
   onHistoryChanged(cb: () => void) { return this.on("history-changed", cb); }
   onAudioStatus(cb: (s: T.AudioStatus) => void) { return this.on("audio-status", cb); }
   onError(cb: (m: string) => void) { return this.on("error", cb); }
+  onMidi(cb: (a: T.MidiAction[]) => void) { return this.on("midi", cb); }
+  onMidiDevices(cb: (s: T.MidiStatus) => void) { return this.on("midi-devices", cb); }
+  onMidiLearned(cb: (l: T.MidiLearned) => void) { return this.on("midi-learned", cb); }
 }
 
 /** The demo's version of the engine's grid edit (mixit_core::Beatgrid::apply_edit). */
@@ -2511,6 +2560,7 @@ function demoRegistry(): T.ActionSpec[] {
       add(`deck.${l}.stem.${stem}.mute`, `Mute ${name.toLowerCase()}`, g, { type: "toggle" }, `Silences ${what} of this track, and brings them back. Works once the track is split into stems.`);
     }
     add(`deck.${l}.eject`, "Eject", g, { type: "trigger" }, "Unloads the track (only when paused).");
+    add(`deck.${l}.load`, "Load the selected track", g, { type: "trigger" }, "Loads the track picked in the library onto this deck (a DJ controller's Load button).", null, false);
     const m = `Mixer ${l}`;
     add(`mixer.${l}.fader`, "Volume", m, cont(0, 1, 1), "How loud this deck is in the mix.");
     add(`mixer.${l}.eq.high`, "High EQ", m, cont(-26, 6, 0), "Hi-hats and air.");
@@ -2576,6 +2626,8 @@ function demoRegistry(): T.ActionSpec[] {
   add("app.assistant", "Mix assistant", "App", { type: "toggle" }, "Listens to your mix and tells you what to fix (clashing bass, clipping, loudness, harsh or muddy tone), with a button that fixes it.", null);
   add("app.tour", "Take the 2-minute tour", "App", { type: "trigger" }, "Walks you through your first mix: play two tracks in time and blend from one into the other.", null);
   add("app.feedback", "Mix feedback", "App", { type: "trigger" }, "Shows how your last recorded mix went: what went well, what to work on, and every transition checked.", null);
+  add("app.browse_down", "Next track in the library", "App", { type: "trigger" }, "Picks the track below in the library (a DJ controller's browse knob).", null, false);
+  add("app.browse_up", "Previous track in the library", "App", { type: "trigger" }, "Picks the track above in the library (a DJ controller's browse knob).", null, false);
   add("app.edit_track", "Edit track", "App", { type: "trigger" }, "Opens the track editor for the selected deck: fix the beat grid, name and colour cues, choose where the track starts, and turn a passage into a loop or a sampler pad.", "Mod+Shift+E");
   add("global.record", "Record", "Global", { type: "toggle" }, "Records your mix to a WAV file.", "Mod+R");
   add("global.safety_loop", "Safety loop", "Global", { type: "toggle" }, "When the only track playing is about to end and nothing is mixed in, its last bars loop on the beat so the music never stops.");

@@ -10,9 +10,11 @@
 //! * Switches off denormals on the audio thread.
 //! * Opens an input device (a mic or line-in) on its own stream and feeds it to the
 //!   engine's mic channel, which follows the input's clock (see [`input`]).
+//! * Connects DJ controllers over MIDI as they are plugged in (see [`midi`]).
 
 pub mod denormals;
 pub mod input;
+pub mod midi;
 pub mod offline;
 pub mod platform;
 pub mod project;
