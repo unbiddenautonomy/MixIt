@@ -17,7 +17,11 @@ model plan" doc in the project.
 | File | What it does |
 | --- | --- |
 | `setup.sh` | Fetches the trainer (ZFTurbo's Music-Source-Separation-Training, MIT, at a pinned commit) into `toolkit/` and its Python packages into `venv/`. |
-| `train.sh` | Runs a training: `trial`, `fast` (SCNet-large) or `quality` (BS-RoFormer). |
+| `check_machine.sh` | Says whether a computer is ready: system, memory, disk, graphics card, PyTorch. Changes nothing. |
+| `train.sh` | Runs a training: `trial`, `fast` (SCNet-large), `quality` (BS-RoFormer) or `finetune` (SCNet XL IHF on an 8 GB card). |
+| `fetch_pretrained.sh` | Downloads a published model to fine-tune from, and checks it is the file we tested. |
+| `probe_gpu.py` | Measures how long a piece of song the graphics card can fine-tune on, and how fast. |
+| `configs/scnet_xl_ihf_finetune.yaml` | SCNet XL IHF's own settings, sized for an 8 GB card. |
 | `configs/scnet_trial.yaml` | A tiny model for checking the pipeline on any computer. |
 | `slakh_to_stems.py` | Turns Slakh2100 into four-stem song folders. |
 | `moisesdb_to_stems.py` | Turns MoisesDB into four-stem song folders. |
@@ -127,6 +131,45 @@ The full runs need a graphics card with 24 GB or more. The plan's rough guess is
 two weeks of rented graphics cards per model; a short run on generated songs and Slakh on
 the rented machine is the way to turn that guess into a number before paying for the
 long one.
+
+## Fine-tuning on a laptop with an 8 GB graphics card
+
+Training a full model from nothing needs a card with 24 GB or more and weeks. Teaching
+an already trained model our songs needs far less: `finetune` starts from SCNet XL IHF
+(ZFTurbo, MIT, trained on MUSDB18-HQ; on real songs about as good as the downloaded
+models) and keeps training it on our data.
+
+On Windows, install WSL2 with Ubuntu and NVIDIA's normal Windows driver, and do all of
+this inside Ubuntu, with the data on Ubuntu's own disk (reading from `/mnt/c` is slow).
+
+```sh
+./setup.sh
+./check_machine.sh                 # must say PyTorch sees the card
+./fetch_pretrained.sh scnet_xl_ihf
+./venv/bin/python probe_gpu.py     # how long a piece fits; set chunk_size to match
+./train.sh trial                   # a few minutes: the pipeline works on this machine
+./train.sh finetune /data/musdb18hq/train data/moisesdb data/generated -- /data/musdb18hq/test
+```
+
+What the settings change from the published ones, and why: pieces of 3 s instead of 11
+(on the processor a 3 s piece needed 9 GB for one step at full precision; the card's
+half precision needs about half that), one piece at a time with four added up per step,
+a learning rate ten times smaller, and plain squared error as the loss (the trainer's
+default drops the worst piece of each batch, which with one piece is all of it, so
+nothing would be learned).
+
+Results go to `results/finetune`; each epoch (1,000 steps) scores the validation songs
+and keeps the best weights. Export them with the published model's own config, since
+MixIt runs it on 11 s pieces:
+
+```sh
+./venv/bin/python export_scnet_onnx.py pretrained/config_musdb18_scnet_xl_more_wide_v5.yaml \
+  results/finetune/model_scnet_ep_<N>_sdr_<score>.ckpt scnet.onnx
+```
+
+Checked on a processor only (four steps, then the export): the published weights load,
+the loss is no longer zero, a checkpoint is saved and it exports. How long it fits and how fast it runs on a real card is what
+`probe_gpu.py` is for.
 
 ## From a trained model to MixIt
 

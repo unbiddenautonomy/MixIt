@@ -2,8 +2,8 @@
 # Sets up the training tools in ./toolkit and ./venv (both ignored by git).
 #
 # The trainer is ZFTurbo's Music-Source-Separation-Training (MIT), pinned to the commit
-# the trial run was checked against. We use its code only: every published set of weights
-# was trained on music we have no licence to ship, so we train our own.
+# the trial run was checked against. Runs on Linux, and on Windows inside WSL2 (PyTorch
+# from PyPI has no graphics-card support on Windows itself).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -17,7 +17,8 @@ git -C toolkit checkout -q "$COMMIT"
 
 python3 -m venv venv
 ./venv/bin/pip install --upgrade pip
-# PyTorch from PyPI runs on a graphics card when there is one and on the processor otherwise.
+# PyTorch from PyPI on Linux runs on an NVIDIA card when there is one (it needs a recent
+# driver: ./check_machine.sh says whether it sees the card) and on the processor otherwise.
 ./venv/bin/pip install torch torchaudio
 ./venv/bin/pip install -r requirements.txt
-echo "Ready. Next: ./train.sh trial"
+echo "Ready. Next: ./check_machine.sh, then ./train.sh trial"
