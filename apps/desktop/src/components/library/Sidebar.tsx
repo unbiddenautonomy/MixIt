@@ -1,6 +1,7 @@
 // Library sources: the whole collection, suggestions, history, and playlists (plain,
 // smart and folders), with drag-and-drop onto playlists.
 import * as ContextMenu from "@radix-ui/react-context-menu";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import clsx from "clsx";
 import { BarChart3, Bot, Disc3, FolderPlus, History, Library as LibIcon, ListMusic, Plus, Sparkles, Stethoscope, Tag, TrendingUp, Wand2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -84,18 +85,32 @@ export function Sidebar() {
       <div className="mt-3 flex items-center justify-between px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">
         Playlists
         <div className="flex gap-0.5">
-          <IconBtn title="New playlist" onClick={() => setCreating("list")}>
-            <Plus size={12} />
-          </IconBtn>
-          {pro && (
-            <>
-              <IconBtn title="New smart playlist (fills itself with every track that matches your rules)" onClick={() => void newSmart()}>
-                <Wand2 size={12} />
-              </IconBtn>
-              <IconBtn title="New folder" onClick={() => setCreating("folder")}>
-                <FolderPlus size={12} />
-              </IconBtn>
-            </>
+          {pro ? (
+            // Pro's three kinds share one button, so the row fits beside its name.
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <button type="button" title="New playlist, smart playlist or folder" aria-label="New playlist, smart playlist or folder" className="flex size-6 items-center justify-center rounded text-zinc-500 hover:bg-white/10 hover:text-zinc-200">
+                  <Plus size={12} />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content align="start" sideOffset={4} className="menu normal-case tracking-normal">
+                  <DropdownMenu.Item className="menu-item" onSelect={() => setCreating("list")}>
+                    <ListMusic size={13} /> New playlist
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item className="menu-item" onSelect={() => void newSmart()}>
+                    <Wand2 size={13} /> New smart playlist <span className="ml-2 text-zinc-500">fills itself</span>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item className="menu-item" onSelect={() => setCreating("folder")}>
+                    <FolderPlus size={13} /> New folder
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+          ) : (
+            <IconBtn title="New playlist" onClick={() => setCreating("list")}>
+              <Plus size={12} />
+            </IconBtn>
           )}
           <IconBtn title="Build a set: MixIt picks tracks for the time you have, with the energy moving the way you choose" onClick={() => openBuildSet()}>
             <TrendingUp size={12} />
@@ -159,7 +174,7 @@ export async function newSmart() {
 
 function IconBtn({ title, onClick, children }: { title: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" title={title} onClick={onClick} className="flex size-6 items-center justify-center rounded text-zinc-500 hover:bg-white/10 hover:text-zinc-200">
+    <button type="button" title={title} aria-label={title.split(":")[0]} onClick={onClick} className="flex size-6 items-center justify-center rounded text-zinc-500 hover:bg-white/10 hover:text-zinc-200">
       {children}
     </button>
   );

@@ -171,7 +171,7 @@ const COLUMNS: Column[] = [
   { key: "comment", label: "Comment", sort: "comment", width: "minmax(100px,1.2fr)", extra: true, cell: (r) => <span className="truncate text-zinc-500" title={r.comment}>{r.comment}</span> },
   { key: "played", label: "Last played", sort: "lastPlayed", width: "86px", align: "right", extra: true, cell: (r) => <span className="text-xs text-zinc-500">{r.lastPlayed ? new Date(r.lastPlayed * 1000).toLocaleDateString() : "never"}</span> },
   { key: "lufs", label: "LUFS", sort: "lufs", width: "48px", align: "right", pro: true, cell: (r) => <span className="font-mono text-xs text-zinc-500">{r.lufs != null ? r.lufs.toFixed(1) : "–"}</span> },
-  { key: "plays", label: "Plays", sort: "playCount", width: "44px", align: "right", pro: true, cell: (r) => <span className="font-mono text-xs text-zinc-500">{r.playCount || ""}</span> },
+  { key: "plays", label: "Plays", sort: "playCount", width: "56px", align: "right", pro: true, cell: (r) => <span className="font-mono text-xs text-zinc-500">{r.playCount || ""}</span> },
   { key: "added", label: "Added", sort: "addedAt", width: "78px", align: "right", pro: true, cell: (r) => <span className="text-xs text-zinc-500">{new Date(r.addedAt * 1000).toLocaleDateString()}</span> },
 ];
 
