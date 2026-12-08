@@ -845,7 +845,9 @@ try {
     await page.waitForSelector('[data-testid="stem-A-vocals"]', { timeout: 5000 });
     await page.click('[data-testid="stem-A-vocals"]');
     await page.waitForFunction(() => window.mixit.useApp.getState().mixer.stems[0].mute[0] === true, null, { timeout: 3000 });
-    await page.click('[data-testid="stems-A"] >> text=All');
+    // Vocals only, no vocals and every part are in the stems' small menu.
+    await page.click('[data-testid="stems-A"] button[aria-label="Stem shortcuts"]');
+    await page.click('[role="menuitem"]:has-text("Every part")');
     await page.waitForFunction(() => !window.mixit.useApp.getState().mixer.stems[0].mute.some(Boolean), null, { timeout: 3000 });
   });
 

@@ -24,7 +24,8 @@ npm run typecheck && npm test && npm run build
 MIXIT_LAYOUT_RUNS=5000 npx vitest run src/test/layoutRandom.test.ts   # long random run over the layout rules (npm test runs 80; MIXIT_LAYOUT_SEED replays one)
 npm run wasm         # builds the engine for the browser into public/mixit.wasm
 node scripts/wasm-smoke.mjs   # checks that module: no imports, generate, analyse, play
-npm run e2e          # end-to-end browser test of the main flows on the demo backend (needs Playwright + Chromium)
+npm run e2e          # end-to-end browser test of the main flows on the demo backend, then the fit check (needs Playwright + Chromium)
+node scripts/fit-check.mjs --only 1280x640   # the Mix screen at the laptop sizes: fits, tracks in view, 12 px text, 24 px controls, 4.5:1 contrast
 npm run dev          # UI in a browser: the real engine if public/mixit.wasm exists, else the demo (?demo forces it)
 npm run tauri dev    # the real app
 ```
@@ -58,5 +59,6 @@ On small machines build the desktop crate with `-j 2`; linking it with full para
 - Tests generate their audio with `mixit-generator`, so every claim (BPM, key, beat positions, section boundaries) is checked against exact ground truth.
 - User-facing text is plain language for someone who has never DJed: say what a control does, not its jargon.
 - Shortcuts in user-facing text go through `keyLabel` (or `{Mod+K}` in guide text, which `keysIn` writes), so a Mac shows ⌘ and Windows and Linux show Ctrl; never write Ctrl+ or ⌘ in by hand (the platform test fails if you do). A new feature gets a guide topic in `src/guide/concepts.ts`.
+- Readable for everyone: text at least 12 px and 4.5:1 against what is behind it, every control at least 24 px either way (`readable.test.ts` checks the source, `scripts/fit-check.mjs` the screen). The Mix screen fits a 1280x640 laptop window in Easy and Pro; the main window's smallest size is 1280x560.
 - Easy view shows the essentials; Pro shows everything. Never lock a feature behind Pro, only hide it.
 - Commit messages: imperative subject, a body that says what and why.

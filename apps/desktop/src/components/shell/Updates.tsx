@@ -65,7 +65,7 @@ export function Updates() {
               </ul>
             </>
           )}
-          {status.source && <p className="mt-1 text-[11px] text-zinc-600">From {status.source}</p>}
+          {status.source && <p className="mt-1 text-xs text-zinc-600">From {status.source}</p>}
         </div>
       )}
       <label className="flex items-center gap-2 text-zinc-300">

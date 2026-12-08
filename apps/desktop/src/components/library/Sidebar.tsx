@@ -52,7 +52,7 @@ export function Sidebar() {
   const children = (id: number) => playlists.filter((p) => p.parent === id);
 
   return (
-    <nav className="flex w-52 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-white/[0.06] p-2 text-[13px]">
+    <nav className="flex w-52 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-white/[0.06] p-2 text-[13px] [&>*]:shrink-0">
       <Item icon={<LibIcon size={14} />} label="Collection" count={stats?.tracks} active={same(source, { type: "all" })} onClick={() => select({ type: "all" })} />
       <Item icon={<Sparkles size={14} />} label="Suggestions" active={same(source, { type: "suggest" })} onClick={() => select({ type: "suggest" })} hint="Tracks that mix well after the one playing" />
       <Item icon={<History size={14} />} label="History" hint="What you played this session" active={same(source, { type: "history" })} onClick={() => select({ type: "history" })} />
@@ -81,7 +81,7 @@ export function Sidebar() {
         />
       )}
 
-      <div className="mt-3 flex items-center justify-between px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+      <div className="mt-3 flex items-center justify-between px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">
         Playlists
         <div className="flex gap-0.5">
           <IconBtn title="New playlist" onClick={() => setCreating("list")}>
@@ -108,14 +108,14 @@ export function Sidebar() {
         </div>
       </div>
       {creating && <NewPlaylist kind={creating} done={() => setCreating(null)} />}
-      {roots.length === 0 && !creating && <p className="px-2 text-[11px] leading-snug text-zinc-500">Drag tracks here or press + to make a playlist.</p>}
+      {roots.length === 0 && !creating && <p className="px-2 text-xs leading-snug text-zinc-500">Drag tracks here or press + to make a playlist.</p>}
       {roots.map((p) => (
         <PlaylistItem key={p.id} p={p} depth={0} kidsOf={children} source={source} select={select} />
       ))}
 
       {(pro || source.type === "tag") && (
       <>
-      <div className="mt-3 flex items-center justify-between px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+      <div className="mt-3 flex items-center justify-between px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">
         Tags
         <IconBtn
           title="New tag"
@@ -133,7 +133,7 @@ export function Sidebar() {
           <Plus size={12} />
         </IconBtn>
       </div>
-      {tags.length === 0 && <p className="px-2 text-[11px] leading-snug text-zinc-500">Tag tracks with your own words (vocal, peak time, dark) to find them by feel. Right-click a track, or use its details.</p>}
+      {tags.length === 0 && <p className="px-2 text-xs leading-snug text-zinc-500">Tag tracks with your own words (vocal, peak time, dark) to find them by feel. Right-click a track, or use its details.</p>}
       {tags.map((t) => (
         <TagItem key={t.id} t={t} source={source} select={select} />
       ))}
@@ -183,7 +183,7 @@ function Item({ icon, label, count, active, onClick, hint, depth = 0, onDrop, dr
     >
       <span className="text-zinc-400">{icon}</span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {count != null && <span className="font-mono text-[11px] text-zinc-500">{count}</span>}
+      {count != null && <span className="font-mono text-xs text-zinc-500">{count}</span>}
     </button>
   );
 }
@@ -592,12 +592,12 @@ function NewPlaylist({ kind, done }: { kind: "list" | "smart" | "folder"; done: 
   return (
     <div className="flex flex-col gap-1 rounded-md bg-white/[0.04] p-1.5">
       <input autoFocus placeholder={kind === "folder" ? "Folder name" : kind === "smart" ? "Smart playlist name" : "Playlist name"} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => (e.key === "Enter" ? submit() : e.key === "Escape" && done())} className="input h-7" />
-      {kind === "smart" && <input placeholder="bpm:120-128 key:~8A energy:6+" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} className="input h-7 font-mono text-[11px]" />}
+      {kind === "smart" && <input placeholder="bpm:120-128 key:~8A energy:6+" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} className="input h-7 font-mono text-xs" />}
       <div className="flex justify-end gap-1">
-        <button type="button" className="rounded px-2 text-[11px] text-zinc-400 hover:text-zinc-100" onClick={done}>
+        <button type="button" className="rounded px-2 text-xs text-zinc-400 hover:text-zinc-100" onClick={done}>
           Cancel
         </button>
-        <button type="button" className="rounded bg-white/10 px-2 py-0.5 text-[11px] text-zinc-100 hover:bg-white/15" onClick={submit}>
+        <button type="button" className="rounded bg-white/10 px-2 py-0.5 text-xs text-zinc-100 hover:bg-white/15" onClick={submit}>
           Create
         </button>
       </div>

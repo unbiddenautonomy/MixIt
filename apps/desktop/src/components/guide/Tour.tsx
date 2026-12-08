@@ -103,7 +103,7 @@ function StepCard() {
       aria-live="polite"
     >
       <div className="flex items-center gap-2">
-        <span className="font-mono text-[11px] text-amber-300">
+        <span className="font-mono text-xs text-amber-300">
           {index + 1} / {TOUR.steps.length}
         </span>
         <div className="flex flex-1 gap-1">
@@ -117,7 +117,7 @@ function StepCard() {
       </div>
       <div className="mt-2 font-semibold text-zinc-50">{step.title}</div>
       {step.body && <p className="mt-1 leading-snug text-zinc-300">{step.body}</p>}
-      <div className="mt-3 flex items-center gap-2 text-[11px] text-zinc-500">
+      <div className="mt-3 flex items-center gap-2 text-xs text-zinc-500">
         <span className="flex-1">It moves on by itself when you do it.</span>
         <button type="button" className="rounded px-1.5 py-0.5 text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={() => showControls(step.controls ?? [])}>
           Where?

@@ -26,7 +26,7 @@ export function HistoryBar() {
     refreshRows();
   };
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/[0.06] px-3 py-2 text-[11px]" data-testid="history-bar">
+    <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/[0.06] px-3 py-2 text-xs" data-testid="history-bar">
       <select value={isNow ? "now" : String(id)} onChange={(e) => pick(e.target.value)} className="input h-7 w-44 text-[12px]" aria-label="Which set">
         <option value="now">This session</option>
         {sessions

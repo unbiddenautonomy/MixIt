@@ -21,11 +21,11 @@
   /*
    * Secondary and hint text. Tailwind's zinc-500 and zinc-600 are too dim for the
    * small labels they are used for here (about 4:1 and 2.6:1 on the near-black
-   * background), so they are lifted to read comfortably (about 6:1 and 3.9:1).
-   * Only text uses these two shades.
+   * background), so they are lifted to read comfortably: about 6:1, and at least 4.5:1
+   * on the lightest panel. Only text uses these two shades.
    */
   --color-zinc-500: #8e8e98;
-  --color-zinc-600: #6b6b75;
+  --color-zinc-600: #82828c;
 }
 
 /* Elements whose accent may be overridden inline recompute their ink colour. */
@@ -47,8 +47,8 @@
   --color-zinc-200: #27272a;
   --color-zinc-300: #3f3f46;
   --color-zinc-400: #52525b;
-  --color-zinc-500: #6b6b74;
-  --color-zinc-600: #85858f;
+  --color-zinc-500: #5f5f68;
+  --color-zinc-600: #66666f;
   --color-zinc-700: #c4c4cb;
   --color-zinc-800: #dcdce0;
   --color-zinc-900: #fbfbfc;
@@ -98,8 +98,8 @@
   --color-zinc-200: #e4e4e7;
   --color-zinc-300: #d4d4d8;
   --color-zinc-400: #9f9fa9;
-  --color-zinc-500: #71717b;
-  --color-zinc-600: #52525c;
+  --color-zinc-500: #8e8e98;
+  --color-zinc-600: #82828c;
   --color-zinc-700: #3f3f46;
   --color-zinc-800: #27272a;
   --color-zinc-900: #18181b;
@@ -134,7 +134,7 @@
   --color-zinc-300: #d3ccad;
   --color-zinc-400: #bdb592;
   --color-zinc-500: #a5a07c;
-  --color-zinc-600: #8a8665;
+  --color-zinc-600: #949070;
   --color-zinc-700: #55593b;
   --color-zinc-800: #3d442c;
   --color-zinc-900: #2c3320;
@@ -262,6 +262,12 @@ textarea,
   background: transparent;
 }
 
+/* A checkbox's target is its whole label, which is at least 24 px tall. */
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]) {
+  min-height: 24px;
+}
+
 /* Teaching a DJ controller: every control can be picked by clicking it. */
 .midi-learn-pick [data-action] {
   cursor: crosshair;
@@ -293,7 +299,7 @@ textarea,
     @apply my-1 h-px bg-white/[0.08];
   }
   .cmdk-group [cmdk-group-heading] {
-    @apply px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500;
+    @apply px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-zinc-500;
   }
   .cmdk-item {
     @apply flex cursor-default items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-zinc-200 data-[selected=true]:bg-white/10;

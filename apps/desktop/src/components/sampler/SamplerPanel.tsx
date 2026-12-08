@@ -255,14 +255,14 @@ function PadButton({ pad }: { pad: number }) {
                     }
               }
             >
-              <div className="flex items-center justify-between gap-1 text-[11px] leading-none">
+              <div className="flex items-center justify-between gap-1 text-xs leading-none">
                 <span className="font-mono text-zinc-400">{key}</span>
                 {!empty && <Icon size={10} className="text-zinc-300" />}
               </div>
               {busy ? (
                 <Loader2 size={14} className="animate-spin self-center text-zinc-300" />
               ) : (
-                <div className={clsx("line-clamp-2 text-[11px] font-medium leading-[1.15]", p.error && "text-red-300")}>{empty ? "Empty" : p.name}</div>
+                <div className={clsx("line-clamp-2 text-xs font-medium leading-[1.15]", p.error && "text-red-300")}>{empty ? "Empty" : p.name}</div>
               )}
             </button>
           </Ctl>
@@ -295,7 +295,7 @@ function PadEditor() {
             aria-label="Pad name"
             onBlur={(e) => e.target.value.trim() && e.target.value !== p.name && patchPad(pad, { name: e.target.value.trim() })}
             onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-            className="min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-xs font-medium text-zinc-100 outline-none hover:border-white/10 focus:border-[var(--accent)]"
+            className="h-6 min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-xs font-medium text-zinc-100 outline-none hover:border-white/10 focus:border-[var(--accent)]"
           />
         )}
         <DropdownMenu.Root>
@@ -311,7 +311,7 @@ function PadEditor() {
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
       </div>
-      {p.error && <div className="text-[11px] text-red-300">Could not load: {p.error}</div>}
+      {p.error && <div className="text-xs text-red-300">Could not load: {p.error}</div>}
       {!empty && (
         <div className="flex items-center gap-2">
           <Ctl id={`sampler.pad.${pad + 1}.mode`} explain={PAD_MODE_HELP[p.mode]}>
@@ -330,7 +330,7 @@ function PadEditor() {
         </div>
       )}
       {!empty && (
-        <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+        <div className="flex items-center gap-2 text-xs text-zinc-500">
           <span>{p.seconds ? `${p.seconds.toFixed(p.seconds < 10 ? 2 : 1)} s` : "loading…"}</span>
           {p.bpm != null && <span>{p.bpm.toFixed(1)} BPM</span>}
           {pro && (
@@ -381,7 +381,7 @@ function PadsMaster() {
   return (
     <>
       <Ctl id="sampler.volume" className="ml-auto">
-        <Knob value={volume} min={0} max={1} def={0.8} size={22} onChange={(v) => setValue("sampler.volume", v)} />
+        <Knob value={volume} min={0} max={1} def={0.8} size={24} onChange={(v) => setValue("sampler.volume", v)} />
       </Ctl>
       <Ctl id="sampler.stop_all">
         <button
@@ -403,11 +403,11 @@ export function SamplerTab({ steps }: { steps?: boolean }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2" aria-label={steps ? "Step sequencer" : "Sampler pads"}>
       <div className="flex items-center gap-1.5">
-        <span className="text-[11px] leading-snug text-zinc-400">{steps ? "Plays the pads in a pattern on the beat." : "Sounds you play on top of your mix."}</span>
+        <span className="text-xs leading-snug text-zinc-400">{steps ? "Plays the pads in a pattern on the beat." : "Sounds you play on top of your mix."}</span>
         <PadsMaster />
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
-            <button type="button" aria-label="Sampler options" className="flex size-6 items-center justify-center rounded-md text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100">
+            <button type="button" aria-label="Sampler options" className="flex size-6 shrink-0 items-center justify-center rounded-md text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100">
               <MoreHorizontal size={14} />
             </button>
           </DropdownMenu.Trigger>
@@ -434,13 +434,13 @@ export function EffectsTab() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto" aria-label="Effects">
       <div className="flex flex-col gap-1.5">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Whole mix</div>
-        <p className="text-[11px] leading-snug text-zinc-400">Effects on everything the audience hears, after the mixer. Try a reverb wash or an echo at the end of a set.</p>
+        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Whole mix</div>
+        <p className="text-xs leading-snug text-zinc-400">Effects on everything the audience hears, after the mixer. Try a reverb wash or an echo at the end of a set.</p>
         <FxUnit unit={MASTER_FX} stacked />
       </div>
       {Array.from({ length: count }, (_, d) => (
         <div key={d} className="flex flex-col gap-1.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Deck {DECK_LETTERS[d]}</div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Deck {DECK_LETTERS[d]}</div>
           <FxUnit unit={d} stacked />
         </div>
       ))}

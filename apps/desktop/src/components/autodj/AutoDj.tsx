@@ -56,14 +56,14 @@ export function AutoDjView() {
           {phase !== "off" && <NowNext />}
           <section className={clsx("rounded-xl border border-white/[0.06] bg-black/20", drop.over && "ring-1 ring-sky-400")}>
             <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-3 py-2">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Queue</div>
-              <span className="font-mono text-[11px] text-zinc-500">{queue.length}</span>
-              <span className="font-mono text-[11px] text-zinc-500">{clock(queue.reduce((a, t) => a + t.duration, 0))}</span>
+              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Queue</div>
+              <span className="font-mono text-xs text-zinc-500">{queue.length}</span>
+              <span className="font-mono text-xs text-zinc-500">{clock(queue.reduce((a, t) => a + t.duration, 0))}</span>
               <FlowSummary />
               {queue.length > 1 && (
                 <button
                   type="button"
-                  className="ml-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
+                  className="ml-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
                   onClick={() => void hearSet()}
                   title="Hear every change in the queue one after another in your headphones, a few bars either side of each, the way Auto DJ will mix them"
                   data-testid="rehearse-set"
@@ -74,7 +74,7 @@ export function AutoDjView() {
               {queue.length > 1 && (
                 <button
                   type="button"
-                  className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
+                  className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
                   onClick={() => void mixQueue()}
                   title="Turn the queue into a finished mix in Arrange, every change as Auto DJ would do it, to fine-tune and render to a file"
                   data-testid="queue-mix"
@@ -85,7 +85,7 @@ export function AutoDjView() {
               {queue.length > 1 && (
                 <button
                   type="button"
-                  className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
+                  className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100"
                   onClick={() => orderQueue()}
                   title="Reorder the queue so every change is as easy to mix as it can be (keys that fit, small tempo steps), with the energy going the way you chose"
                   data-testid="queue-order"
@@ -96,7 +96,7 @@ export function AutoDjView() {
               {queue.length > 0 && (
                 <button
                   type="button"
-                  className={clsx(queue.length > 1 ? "" : "ml-auto", "flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-zinc-400 hover:bg-white/10 hover:text-zinc-100")}
+                  className={clsx(queue.length > 1 ? "" : "ml-auto", "flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100")}
                   onClick={() => void saveQueue()}
                   title="Save the queue as a playlist, in this order, to play again or share later"
                   data-testid="queue-save"
@@ -105,7 +105,7 @@ export function AutoDjView() {
                 </button>
               )}
               {queue.length > 0 && (
-                <button type="button" className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={clearQueue}>
+                <button type="button" className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={clearQueue}>
                   <ListX size={12} /> Clear
                 </button>
               )}
@@ -163,7 +163,7 @@ function Controls() {
         </Btn>
       </Ctl>
       <Field label="Transitions" hint="Pick for each mix chooses from the tracks' tempo, key, energy and bass.">
-        <select value={options.style} onChange={(e) => set({ style: e.target.value as Style })} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none" aria-label="Transitions">
+        <select value={options.style} onChange={(e) => set({ style: e.target.value as Style })} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none" aria-label="Transitions">
           {STYLES.map((s) => (
             <option key={s.value} value={s.value}>
               {s.label}
@@ -175,7 +175,7 @@ function Controls() {
         <select
           value={String(options.length)}
           onChange={(e) => set({ length: e.target.value === "auto" ? "auto" : Number(e.target.value) })}
-          className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none"
+          className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none"
           aria-label="Length"
         >
           <option value="auto">Fit the music</option>
@@ -190,7 +190,7 @@ function Controls() {
         <Popover.Trigger asChild>
           <Btn size="sm" tone="ghost" className="self-end" data-testid="autodj-options" title="Key fixing, short endings, tempo, and what happens when the queue runs out">
             <SlidersHorizontal size={12} /> Options
-            <span className="font-mono text-[11px] text-zinc-500">{[options.keyMatch, options.extend !== false, glide, keepGoing].filter(Boolean).length} on</span>
+            <span className="font-mono text-xs text-zinc-500">{[options.keyMatch, options.extend !== false, glide, keepGoing].filter(Boolean).length} on</span>
           </Btn>
         </Popover.Trigger>
         <Popover.Portal>
@@ -199,28 +199,28 @@ function Controls() {
                 <input type="checkbox" className="mt-0.5" checked={options.keyMatch} onChange={(e) => set({ keyMatch: e.target.checked })} />
                 <span className="flex flex-col">
                   Fix clashing keys
-                  <span className="text-[11px] leading-snug text-zinc-400">Shifts the next track's key a little, with key lock, when the keys would clash.</span>
+                  <span className="text-xs leading-snug text-zinc-400">Shifts the next track's key a little, with key lock, when the keys would clash.</span>
                 </span>
               </label>
           <label className="flex items-start gap-2 text-[12px] text-zinc-100" title="When a track ends too soon after its mix-out point for a full mix, its last 8 or 16 beats loop while the next track comes in, instead of a rushed mix.">
                 <input type="checkbox" className="mt-0.5" checked={options.extend !== false} onChange={(e) => set({ extend: e.target.checked })} data-testid="autodj-extend" />
                 <span className="flex flex-col">
                   Loop a short ending
-                  <span className="text-[11px] leading-snug text-zinc-400">Loops the last few beats of a track that ends too soon for a full mix.</span>
+                  <span className="text-xs leading-snug text-zinc-400">Loops the last few beats of a track that ends too soon for a full mix.</span>
                 </span>
               </label>
           <label className="flex items-start gap-2 text-[12px] text-zinc-100" title="After each mix the new track plays at the old one's tempo. This lets the tempo drift back to the new track's own speed, about half a percent every 8 bars, too slowly for anyone to notice, so the set is not stuck at the first track's tempo.">
                 <input type="checkbox" className="mt-0.5" checked={glide} onChange={(e) => useAutoDj.getState().set({ glide: e.target.checked, ...(e.target.checked ? {} : { gliding: null }) })} data-testid="autodj-glide" />
                 <span className="flex flex-col">
                   Ease the tempo back
-                  <span className="text-[11px] leading-snug text-zinc-400">Lets the tempo drift back to each new track's own speed, too slowly to notice.</span>
+                  <span className="text-xs leading-snug text-zinc-400">Lets the tempo drift back to each new track's own speed, too slowly to notice.</span>
                 </span>
               </label>
           <label className="flex items-start gap-2 text-[12px] text-zinc-100" title="When the queue runs out, Auto DJ picks tracks that mix well from your library.">
                 <input type="checkbox" className="mt-0.5" checked={keepGoing} onChange={(e) => useAutoDj.getState().set({ keepGoing: e.target.checked })} />
                 <span className="flex flex-col">
                   Keep going with suggestions
-                  <span className="text-[11px] leading-snug text-zinc-400">When the queue runs out, Auto DJ picks tracks that mix well from your library.</span>
+                  <span className="text-xs leading-snug text-zinc-400">When the queue runs out, Auto DJ picks tracks that mix well from your library.</span>
                 </span>
               </label>
           {keepGoing && (
@@ -245,7 +245,7 @@ function Controls() {
 function Field({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1" title={hint}>
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{label}</div>
+      <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{label}</div>
       {children}
     </div>
   );
@@ -267,7 +267,7 @@ function NowNext() {
   return (
     <section className="grid gap-3 sm:grid-cols-2">
       <div className="rounded-xl border border-white/[0.06] bg-black/20 p-3" style={{ borderColor: current !== null ? `${DECK_COLORS[current]}55` : undefined }}>
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Now playing{current !== null && ` · deck ${L(current)}`}</div>
+        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Now playing{current !== null && ` · deck ${L(current)}`}</div>
         {info ? (
           <>
             <div className="mt-1 truncate text-sm font-semibold text-zinc-100">{info.detail.track.title}</div>
@@ -275,7 +275,7 @@ function NowNext() {
               {info.detail.track.artist} · {info.detail.bpm?.toFixed(1) ?? "?"} BPM · {keyLabel(info.detail.key, notation)}
             </div>
             {gliding && (
-              <div className="mt-1 text-[11px] text-sky-300" data-testid="gliding">
+              <div className="mt-1 text-xs text-sky-300" data-testid="gliding">
                 Easing the tempo back to its own {info.detail.bpm?.toFixed(1)} BPM: now {bpmNow}
               </div>
             )}
@@ -285,7 +285,7 @@ function NowNext() {
         )}
       </div>
       <div className="rounded-xl border border-white/[0.06] bg-black/20 p-3" style={{ borderColor: next ? `${DECK_COLORS[next.deck]}55` : undefined }}>
-        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
           Next{next && ` · deck ${L(next.deck)}`}
           {phase === "waiting" && wait !== null && <span className="ml-auto font-mono normal-case tracking-normal text-sky-300">mixing in {countdown(wait)}</span>}
           {phase === "mixing" && progress !== null && <span className="ml-auto font-mono normal-case tracking-normal text-sky-300">mixing {progress}%</span>}
@@ -298,7 +298,7 @@ function NowNext() {
               {next.plan.keyShift !== 0 && ` (${next.plan.keyShift > 0 ? "+" : ""}${next.plan.keyShift})`}
             </div>
             <div className="mt-2 text-xs font-medium text-sky-200">{next.plan.summary}</div>
-            <ul className="mt-1 space-y-0.5 text-[11px] leading-snug text-zinc-400">
+            <ul className="mt-1 space-y-0.5 text-xs leading-snug text-zinc-400">
               {next.plan.reasons.map((r) => (
                 <li key={r} className="flex gap-1.5">
                   <Info size={11} className="mt-0.5 shrink-0 text-zinc-500" />
@@ -332,16 +332,16 @@ function QueueRow({ t, i, last }: { t: TrackRow; i: number; last: boolean }) {
   const notation = useApp((s) => s.settings?.keyNotation ?? "camelot");
   return (
     <li className="group relative flex items-center gap-2 border-b border-white/[0.04] px-3 py-1.5 text-xs last:border-b-0 hover:bg-white/[0.03]">
-      <span className="w-5 text-right font-mono text-[11px] text-zinc-500">{i + 1}</span>
+      <span className="w-5 text-right font-mono text-xs text-zinc-500">{i + 1}</span>
       <div className="min-w-0 flex-1">
         <div className="truncate text-zinc-100">{t.title}</div>
-        <div className="truncate text-[11px] text-zinc-500">{t.artist}</div>
+        <div className="truncate text-xs text-zinc-500">{t.artist}</div>
       </div>
-      <span className="w-12 text-right font-mono text-[11px] text-zinc-400">{t.bpm?.toFixed(1) ?? "–"}</span>
-      <span className="w-8 text-right font-mono text-[11px] font-semibold" style={{ color: inkColor(keyColor(t.key)) }}>
+      <span className="w-12 text-right font-mono text-xs text-zinc-400">{t.bpm?.toFixed(1) ?? "–"}</span>
+      <span className="w-8 text-right font-mono text-xs font-semibold" style={{ color: inkColor(keyColor(t.key)) }}>
         {keyLabel(t.key, notation)}
       </span>
-      <span className="w-10 text-right font-mono text-[11px] text-zinc-500">{clock(t.duration)}</span>
+      <span className="w-10 text-right font-mono text-xs text-zinc-500">{clock(t.duration)}</span>
       <div className="flex opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
         <IconBtn label="Move up" disabled={i === 0} onClick={() => moveInQueue(i, i - 1)}>
           <ArrowUp size={12} />
@@ -371,7 +371,7 @@ function FlowSummary() {
   if (rows.length < 2) return null;
   const s = summary(flow(rows));
   return (
-    <span className="flex items-center gap-2 text-[11px] text-zinc-500" title="How easy each change of track is to mix" data-testid="queue-flow">
+    <span className="flex items-center gap-2 text-xs text-zinc-500" title="How easy each change of track is to mix" data-testid="queue-flow">
       {(["smooth", "ok", "rough"] as const).map((g) =>
         s[g] ? (
           <span key={g} className="flex items-center gap-1">
@@ -397,7 +397,7 @@ function MixLink({ a, b, i }: { a: TrackRow; b: TrackRow; i: number }) {
   const queueLen = useAutoDj((s) => s.queue.length);
   const bridge = useMemo(() => (t.grade === "rough" ? bridgeChoices(i, 1)[0] : undefined), [a.id, b.id, t.grade, library, queueLen]);
   return (
-    <li className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-white/[0.04] bg-black/10 py-0.5 pl-9 pr-3 text-[11px] text-zinc-500" data-testid={`mix-link-${i}`} data-grade={t.grade}>
+    <li className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-white/[0.04] bg-black/10 py-0.5 pl-9 pr-3 text-xs text-zinc-500" data-testid={`mix-link-${i}`} data-grade={t.grade}>
       <span className={clsx("size-1.5 shrink-0 rounded-full", g.dot)} />
       <span className="min-w-[8rem] flex-1 basis-0 truncate" title={why}>
         <span className="text-zinc-400">{g.label}</span>
@@ -419,7 +419,7 @@ function MixLink({ a, b, i }: { a: TrackRow; b: TrackRow; i: number }) {
         onChange={(e) => chooseTransition(a.id, b.id, (e.target.value || null) as TransitionId | null)}
         title="How Auto DJ mixes into this track. Auto lets it choose from the music; pick one to decide yourself. Hear this mix, Rehearse the set and Make a mix follow your choice."
         aria-label={`Transition into ${b.title}`}
-        className={clsx("h-5 shrink-0 rounded border border-white/10 bg-zinc-900 px-0.5 text-[11px] outline-none", chosen ? "text-sky-200" : "text-zinc-400")}
+        className={clsx("h-5 shrink-0 rounded border border-white/10 bg-zinc-900 px-0.5 text-xs outline-none", chosen ? "text-sky-200" : "text-zinc-400")}
         data-testid={`choose-mix-${i}`}
       >
         <option value="">Auto</option>
@@ -456,15 +456,15 @@ function Log() {
   const [open, setOpen] = useState(true);
   return (
     <section className="rounded-xl border border-white/[0.06] bg-black/20">
-      <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 border-b border-white/[0.06] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+      <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 border-b border-white/[0.06] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-zinc-400">
         What Auto DJ did
       </button>
       {open && (
-        <ol className="max-h-80 space-y-1.5 overflow-y-auto p-3 text-[11px] leading-snug text-zinc-400">
+        <ol className="max-h-80 space-y-1.5 overflow-y-auto p-3 text-xs leading-snug text-zinc-400">
           {log.length === 0 && <li className="text-zinc-500">Start Auto DJ and each step appears here, newest first.</li>}
           {log.map((e) => (
             <li key={`${e.at}-${e.text}`} className="flex gap-2">
-              <span className="shrink-0 font-mono text-[11px] text-zinc-600">{new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+              <span className="shrink-0 font-mono text-xs text-zinc-600">{new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
               <span>{e.text}</span>
             </li>
           ))}
@@ -498,7 +498,7 @@ export function AutoDjStrip() {
   return (
     <div className="flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-400/10 px-2 py-1.5">
       <Bot size={14} className="shrink-0 text-sky-300" />
-      <button type="button" onClick={open} className="min-w-0 flex-1 truncate text-left text-[11px] font-medium text-zinc-100 hover:underline" title="Open the Auto DJ queue">
+      <button type="button" onClick={open} className="min-w-0 flex-1 truncate text-left text-xs font-medium text-zinc-100 hover:underline" title="Open the Auto DJ queue">
         Auto DJ: {text}
       </button>
       {phase === "waiting" && (

@@ -6,7 +6,11 @@ import { backend } from "../backend";
 import type { HeardNote, SequencerDto } from "../backend/types";
 
 export const MAX_STEPS = 64;
-export const PAGE = 16;
+/**
+ * The squares show 16 at a time where there is room and 8 where there is not (the tools
+ * panel beside the library), so `page` counts in eights: page 2 is steps 17 on.
+ */
+export const PAGE = 8;
 const PADS = 8;
 const KEY = "mixit.sequencer";
 

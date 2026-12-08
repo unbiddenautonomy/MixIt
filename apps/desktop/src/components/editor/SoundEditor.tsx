@@ -346,7 +346,7 @@ function Body() {
             <Sep />
             <Tool icon={<ArrowRightToLine size={12} />} label="Fade in" hint="Rises from silence over the selection (or the first second)" onClick={() => act.fade(true, shape)} />
             <Tool icon={<ArrowLeftToLine size={12} />} label="Fade out" hint="Falls to silence over the selection (or the last second)" onClick={() => act.fade(false, shape)} />
-            <select value={shape} onChange={(e) => setShape(e.target.value as FadeShape)} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-300 outline-none" title={FADE_SHAPES.find((s) => s.value === shape)?.hint} aria-label="Fade shape">
+            <select value={shape} onChange={(e) => setShape(e.target.value as FadeShape)} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-300 outline-none" title={FADE_SHAPES.find((s) => s.value === shape)?.hint} aria-label="Fade shape">
               {FADE_SHAPES.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
@@ -361,7 +361,7 @@ function Body() {
             <Tool icon={<Sparkles size={12} />} label="Clean up" hint="Cuts the silence at the start and end and centres the waveform: a quick fix for mic takes" onClick={act.cleanUp} />
           </div>
           <Wave />
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-500">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
             <span>Drag to select · click to place the cursor · Shift+click to extend · {keyLabel("Mod")}+scroll to zoom</span>
             {view && (
               <span className="ml-auto font-mono text-zinc-400">
@@ -372,7 +372,7 @@ function Body() {
         </div>
         <aside className="flex w-64 shrink-0 flex-col gap-3">
           <div className="flex items-center gap-1">
-            <div className="flex-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Steps</div>
+            <div className="flex-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">Steps</div>
             <Btn size="sm" tone="ghost" disabled={!steps.length} onClick={undo} aria-label="Undo" title={`Undo (${keyLabel("Mod+Z")})`}>
               <Undo2 size={12} />
             </Btn>
@@ -380,7 +380,7 @@ function Body() {
               <Redo2 size={12} />
             </Btn>
           </div>
-          <div className="flex min-h-24 flex-col gap-0.5 rounded-lg bg-black/20 p-1.5 text-[11px]">
+          <div className="flex min-h-24 flex-col gap-0.5 rounded-lg bg-black/20 p-1.5 text-xs">
             {steps.length === 0 ? (
               <div className="p-2 leading-snug text-zinc-500">Nothing changed yet. Every edit is listed here; the original is never touched, so you can take out any step later.</div>
             ) : (
@@ -396,7 +396,7 @@ function Body() {
             )}
           </div>
           {steps.length > 0 && (
-            <button type="button" className="self-start text-[11px] text-zinc-500 hover:text-zinc-200" onClick={() => removeStep(0, ops.length - 1)}>
+            <button type="button" className="self-start text-xs text-zinc-500 hover:text-zinc-200" onClick={() => removeStep(0, ops.length - 1)}>
               Start over from the original
             </button>
           )}
@@ -554,9 +554,9 @@ function SaveSection() {
   };
   return (
     <div className="mt-auto flex flex-col gap-2 border-t border-white/[0.06] pt-3">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Save</div>
+      <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Save</div>
       <div className="flex items-center gap-1.5">
-        <select value={target} onChange={(e) => setTarget(Number(e.target.value))} className="h-7 min-w-0 flex-1 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none" aria-label="Pad">
+        <select value={target} onChange={(e) => setTarget(Number(e.target.value))} className="h-7 min-w-0 flex-1 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none" aria-label="Pad">
           {pads.map((p, i) => (
             <option key={i} value={i}>
               Pad {i + 1}
@@ -571,8 +571,8 @@ function SaveSection() {
       <Btn size="sm" disabled={saving} onClick={() => save("library")}>
         <LibraryIcon size={12} /> Save to the library
       </Btn>
-      <div className="text-[11px] leading-snug text-zinc-500">Saving makes a new file; the original sound is kept as it was.</div>
-      <button type="button" className="flex items-center gap-1 self-start text-[11px] text-zinc-500 hover:text-zinc-200" onClick={() => useSoundEditor.getState().set({ sel: null, cursor: 0 })}>
+      <div className="text-xs leading-snug text-zinc-500">Saving makes a new file; the original sound is kept as it was.</div>
+      <button type="button" className="flex items-center gap-1 self-start text-xs text-zinc-500 hover:text-zinc-200" onClick={() => useSoundEditor.getState().set({ sel: null, cursor: 0 })}>
         <Eraser size={11} /> Clear the selection
       </button>
     </div>
@@ -623,7 +623,7 @@ function Wave() {
     // Time grid.
     const span = v1 - v0;
     const step = [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60].find((s) => span / s <= 12) ?? 120;
-    g.font = "11px ui-sans-serif, system-ui";
+    g.font = "12px ui-sans-serif, system-ui";
     for (let t = Math.ceil(v0 / step) * step; t <= v1; t += step) {
       const x = xOf(t);
       g.fillStyle = "rgba(255,255,255,0.05)";
@@ -698,7 +698,7 @@ function Wave() {
       />
       {sel && sel.end > sel.start && (
         <div className="pointer-events-none absolute top-0 rounded bg-sky-400/20 ring-1 ring-sky-300/50" style={{ left: xOf(sel.start), width: Math.max(1, xOf(sel.end) - xOf(sel.start)), height: H }}>
-          <span className="absolute bottom-1 left-1 rounded bg-zinc-950/80 px-1 font-mono text-[11px] text-sky-200">{(sel.end - sel.start).toFixed(2)} s</span>
+          <span className="absolute bottom-1 left-1 rounded bg-zinc-950/80 px-1 font-mono text-xs text-sky-200">{(sel.end - sel.start).toFixed(2)} s</span>
         </div>
       )}
       <div className="pointer-events-none absolute top-0 w-px bg-amber-300" style={{ left: xOf(cursor), height: H }} />

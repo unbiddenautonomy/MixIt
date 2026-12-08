@@ -202,9 +202,9 @@ export function CommandPalette() {
                     <Sparkles size={13} className="text-violet-400" />
                     <span className="min-w-0 flex-1 truncate">
                       {asked.say}
-                      {asked.ask.kind === "explain" && <span className="ml-2 text-[11px] text-zinc-500">{registry.find((a) => a.id === (asked.ask as { id: string }).id)?.explain}</span>}
+                      {asked.ask.kind === "explain" && <span className="ml-2 text-xs text-zinc-500">{registry.find((a) => a.id === (asked.ask as { id: string }).id)?.explain}</span>}
                     </span>
-                    <kbd className="rounded border border-white/10 px-1.5 font-mono text-[11px] text-zinc-400">↵</kbd>
+                    <kbd className="rounded border border-white/10 px-1.5 font-mono text-xs text-zinc-400">↵</kbd>
                   </Command.Item>
                 </Command.Group>
               )}
@@ -217,10 +217,10 @@ export function CommandPalette() {
                         <span className="min-w-0 flex-1 truncate">
                           {t.title} <span className="text-zinc-500">· {t.artist}</span>
                         </span>
-                        <span className="font-mono text-[11px] text-zinc-500">
+                        <span className="font-mono text-xs text-zinc-500">
                           {fmtBpm(t.bpm)} {keyLabel(t.key, notation)}
                         </span>
-                        <span className="rounded bg-white/[0.07] px-1.5 text-[11px] text-zinc-300">Load {l}</span>
+                        <span className="rounded bg-white/[0.07] px-1.5 text-xs text-zinc-300">Load {l}</span>
                       </Command.Item>
                     )),
                   )}
@@ -244,7 +244,7 @@ export function CommandPalette() {
                       <BookOpen size={13} className="text-zinc-500" />
                       <span className="min-w-0 flex-1 truncate">
                         {c.title}
-                        <span className="ml-2 text-[11px] text-zinc-500">{keysIn(c.summary)}</span>
+                        <span className="ml-2 text-xs text-zinc-500">{keysIn(c.summary)}</span>
                       </span>
                     </Command.Item>
                   ))}
@@ -273,9 +273,9 @@ export function CommandPalette() {
                           <Command.Item key={a.id} value={`${group} ${a.label} ${a.id}`} onSelect={() => run(() => runCommand(a.id))} className="cmdk-item">
                             <span className="min-w-0 flex-1 truncate">
                               {a.label}
-                              <span className="ml-2 text-[11px] text-zinc-500">{a.explain}</span>
+                              <span className="ml-2 text-xs text-zinc-500">{a.explain}</span>
                             </span>
-                            {a.shortcut && <kbd className="rounded border border-white/10 px-1.5 font-mono text-[11px] text-zinc-400">{shortcutLabel(a.shortcut)}</kbd>}
+                            {a.shortcut && <kbd className="rounded border border-white/10 px-1.5 font-mono text-xs text-zinc-400">{shortcutLabel(a.shortcut)}</kbd>}
                           </Command.Item>,
                         ],
                   )}

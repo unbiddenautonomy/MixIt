@@ -37,7 +37,7 @@ export function RehearsalBar() {
         <Headphones size={14} className="shrink-0 text-sky-300" />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[12px] font-medium text-zinc-100">{title}</div>
-          <div className="truncate text-[11px] text-zinc-400">{status === "loading" ? (many ? "Preparing every change… a long set takes a little while" : "Preparing the mix…") : many ? <NowHearing /> : `${summary}, the way Auto DJ mixes it`}</div>
+          <div className="truncate text-xs text-zinc-400">{status === "loading" ? (many ? "Preparing every change… a long set takes a little while" : "Preparing the mix…") : many ? <NowHearing /> : `${summary}, the way Auto DJ mixes it`}</div>
         </div>
         {key !== "mixer" && <TryAnother many={many} />}
         {many ? (
@@ -85,7 +85,7 @@ function TryAnother({ many }: { many: boolean }) {
       onChange={(e) => void retryChange(i, (e.target.value || null) as TransitionId | null)}
       title={`Try another transition for ${many ? "the change you are hearing" : "this mix"}: MixIt makes it again and plays it from just before the change. Auto DJ, Make a mix and Rehearse the set keep your choice.`}
       aria-label="Try another transition"
-      className="h-7 max-w-[9rem] shrink-0 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none disabled:opacity-50"
+      className="h-7 max-w-[9rem] shrink-0 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none disabled:opacity-50"
       data-testid="try-another"
     >
       <option value="">Auto DJ's choice</option>

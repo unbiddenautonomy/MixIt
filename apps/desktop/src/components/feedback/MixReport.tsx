@@ -110,7 +110,7 @@ function Body({ report, project, onEdit }: { report: MixReport; project: MixProj
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4 text-sm">
         {work.length > 0 && (
           <section className="flex flex-col gap-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">What to work on</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">What to work on</h3>
             {work.map((f) => (
               <FindingRow key={f.id} f={f} />
             ))}
@@ -118,7 +118,7 @@ function Body({ report, project, onEdit }: { report: MixReport; project: MixProj
         )}
         {good.length > 0 && (
           <section className="flex flex-col gap-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">What went well</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">What went well</h3>
             {good.map((f) => (
               <FindingRow key={f.id} f={f} />
             ))}
@@ -126,10 +126,10 @@ function Body({ report, project, onEdit }: { report: MixReport; project: MixProj
         )}
         {report.transitions.length > 0 && (
           <section className="flex flex-col gap-1.5">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Each transition</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Each transition</h3>
             <div className="overflow-x-auto rounded-lg border border-white/[0.06]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-white/[0.03] text-[11px] uppercase tracking-wider text-zinc-500">
+                <thead className="bg-white/[0.03] text-xs uppercase tracking-wider text-zinc-500">
                   <tr>
                     <th className="px-2 py-1.5 font-medium">At</th>
                     <th className="px-2 py-1.5 font-medium">From → to</th>
@@ -182,7 +182,7 @@ function FindingRow({ f }: { f: Finding }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="font-medium text-zinc-100">{f.title}</span>
-          {f.at !== undefined && <span className="font-mono text-[11px] text-zinc-500">at {clock(f.at)}</span>}
+          {f.at !== undefined && <span className="font-mono text-xs text-zinc-500">at {clock(f.at)}</span>}
         </div>
         <p className="mt-0.5 text-[13px] leading-snug text-zinc-400">{f.detail}</p>
         {(lab || concept) && (
@@ -271,8 +271,8 @@ function Tracklist() {
   return (
     <section className="flex flex-col gap-1.5" data-testid="report-tracklist">
       <div className="flex items-center gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Tracklist</h3>
-        <span className="text-[11px] text-zinc-500">{tl.saved ? "Saved beside the recording as a CUE sheet and a text file." : "Players and mix sites use a CUE sheet to show and skip between the tracks."}</span>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Tracklist</h3>
+        <span className="text-xs text-zinc-500">{tl.saved ? "Saved beside the recording as a CUE sheet and a text file." : "Players and mix sites use a CUE sheet to show and skip between the tracks."}</span>
         <div className="ml-auto flex gap-1">
           <Btn size="sm" onClick={() => void copy()}>
             Copy
@@ -344,8 +344,8 @@ function FinishMix({ project }: { project: MixProject | null }) {
   return (
     <section className="flex flex-col gap-2 rounded-xl border border-white/[0.06] p-3" data-testid="finish-mix">
       <div className="flex items-baseline gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Finish my mix</h3>
-        <span className="text-[11px] text-zinc-500">Evens out the sound from deep bass to the top and sets the loudness, in a copy beside the recording.</span>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Finish my mix</h3>
+        <span className="text-xs text-zinc-500">Evens out the sound from deep bass to the top and sets the loudness, in a copy beside the recording.</span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <Btn size="sm" disabled={working} onClick={() => void run({ kind: "club" })} title="Loud, for playing out on a club system">

@@ -153,7 +153,7 @@ function Body({
         <div className="ml-auto flex items-center gap-2">
           {settings && <Presets master={master} onPick={(p) => change(p)} />}
           {live && (
-            <label className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+            <label className="flex items-center gap-1.5 text-xs text-zinc-400">
               <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
               Show all controls
             </label>
@@ -176,8 +176,8 @@ function Body({
                   onToggle={(on) => change((s) => ({ ...s, eqOn: on }))}
                   explain={live ? "Shapes the tone: turn pitches up or down. The grey hill behind the line is what is playing right now, so you can see where the bass, voice and cymbals are." : "Shapes the tone of everything on this lane: turn pitches up or down."}
                 />
-                <span className="text-[11px] text-zinc-500">Drag a dot to move it, scroll on it for narrower or wider, double-click to add or remove.</span>
-                <button type="button" className="ml-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-white/10 hover:text-zinc-200" onClick={() => change((s) => ({ ...s, bands: defaultStudio().bands }))}>
+                <span className="text-xs text-zinc-500">Drag a dot to move it, scroll on it for narrower or wider, double-click to add or remove.</span>
+                <button type="button" className="ml-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-zinc-500 hover:bg-white/10 hover:text-zinc-200" onClick={() => change((s) => ({ ...s, bands: defaultStudio().bands }))}>
                   <RotateCcw size={11} /> Flat
                 </button>
               </div>
@@ -195,8 +195,8 @@ function Body({
 
 function LaneHelp() {
   return (
-    <div className="flex flex-col gap-2 text-[11px] leading-snug text-zinc-400">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">This lane</div>
+    <div className="flex flex-col gap-2 text-xs leading-snug text-zinc-400">
+      <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">This lane</div>
       <p>These settings shape every clip on this lane, the same way a deck's studio shapes what it plays live.</p>
       <p>Pan and the reverb and echo sends can change during a clip: pick them under Automation in the clip's panel and draw how they move.</p>
       <p className="text-zinc-500">Use "Hear the mix in" on a clip to listen to a change.</p>
@@ -221,7 +221,7 @@ function ProjectReturnsEditor() {
       <Group title="Echo" explain="The shared echo every lane's Echo send automation goes to.">
         <Knob value={r.echo_level_db} min={-60} max={6} def={-3} size={36} onChange={(v) => set({ echo_level_db: v })} label="Level" format={(v) => `${Math.round(v)} dB`} />
         <Knob value={r.echo_feedback} min={0} max={1} def={0.5} size={36} onChange={(v) => set({ echo_feedback: v })} label="Repeats" format={pct} />
-        <select value={r.echo_beats} onChange={(e) => set({ echo_beats: Number(e.target.value) })} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none" aria-label="Echo time">
+        <select value={r.echo_beats} onChange={(e) => set({ echo_beats: Number(e.target.value) })} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none" aria-label="Echo time">
           {ECHO_BEATS.map((b) => (
             <option key={b} value={b}>
               {b === 1 ? "1 beat" : b < 1 ? `${b === 0.25 ? "1/4" : b === 0.5 ? "1/2" : "3/4"} beat` : `${b} beats`}
@@ -229,7 +229,7 @@ function ProjectReturnsEditor() {
           ))}
         </select>
       </Group>
-      <p className="text-[11px] leading-snug text-zinc-500">The loudness of the finished file is set when you render: pick a target there.</p>
+      <p className="text-xs leading-snug text-zinc-500">The loudness of the finished file is set when you render: pick a target there.</p>
     </>
   );
 }
@@ -264,7 +264,7 @@ function Presets({ master, onPick }: { master: boolean; onPick: (f: (s: StudioDt
               <div className="leading-snug text-zinc-500">{p.hint}</div>
             </button>
           ))}
-          <div className="px-2.5 pb-1 pt-1.5 text-[11px] text-zinc-500">Presets add to what is there; "Start clean" clears it first.</div>
+          <div className="px-2.5 pb-1 pt-1.5 text-xs text-zinc-500">Presets add to what is there; "Start clean" clears it first.</div>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -290,7 +290,7 @@ function BandRow({ settings, selected, onSelect, onChange }: { settings: StudioD
               }
               onSelect(i);
             }}
-            className={clsx("flex h-6 items-center gap-1 rounded-md border px-1.5 text-[11px]", selected === i ? "border-white/40 bg-white/10 text-zinc-50" : "border-white/10 text-zinc-400 hover:text-zinc-100", !x.enabled && "opacity-50")}
+            className={clsx("flex h-6 items-center gap-1 rounded-md border px-1.5 text-xs", selected === i ? "border-white/40 bg-white/10 text-zinc-50" : "border-white/10 text-zinc-400 hover:text-zinc-100", !x.enabled && "opacity-50")}
             title={x.enabled ? `${SHAPES.find((s) => s.value === x.shape)?.label} at ${fmtHz(x.freq)}` : "Add this band"}
           >
             <span className="size-2 rounded-full" style={{ background: BAND_COLORS[i] }} />
@@ -301,7 +301,7 @@ function BandRow({ settings, selected, onSelect, onChange }: { settings: StudioD
       {b && selected !== null && (
         <div className="flex flex-wrap items-end gap-3 rounded-lg bg-black/20 px-3 py-2">
           <Field label="Shape" hint={SHAPES.find((s) => s.value === b.shape)?.hint}>
-            <select value={b.shape} onChange={(e) => set(selected, { shape: e.target.value as BandShape })} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none">
+            <select value={b.shape} onChange={(e) => set(selected, { shape: e.target.value as BandShape })} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none">
               {SHAPES.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
@@ -325,7 +325,7 @@ function BandRow({ settings, selected, onSelect, onChange }: { settings: StudioD
           <Field label="Width" hint="Lower is wider and gentler; higher is narrower and more precise.">
             <Num value={b.q} min={0.1} max={18} step={0.05} unit="Q" onChange={(v) => set(selected, { q: v })} />
           </Field>
-          <button type="button" className="ml-auto flex h-7 items-center gap-1 rounded-md px-2 text-[11px] text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={() => (set(selected, { enabled: false }), onSelect(null))}>
+          <button type="button" className="ml-auto flex h-7 items-center gap-1 rounded-md px-2 text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={() => (set(selected, { enabled: false }), onSelect(null))}>
             <Power size={11} /> Remove band
           </button>
         </div>
@@ -368,7 +368,7 @@ function ChannelQuick({ deck, count }: { deck: number; count: number }) {
         <QuickKnob id={id("echo")} value={ch.echo} min={0} max={1} def={0} label="Echo" format={pct} />
       </Group>
       <Group title="Duck under" explain="Turns this deck down automatically whenever another deck is loud, so a voice or a new bassline comes through without riding the fader.">
-        <select value={ch.duckSource} onChange={(e) => choose(id("duck_source"), Number(e.target.value))} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none" aria-label="Duck under">
+        <select value={ch.duckSource} onChange={(e) => choose(id("duck_source"), Number(e.target.value))} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none" aria-label="Duck under">
           {sources.map((s, i) =>
             i === deck + 1 || i > count ? null : (
               <option key={s} value={i}>
@@ -411,7 +411,7 @@ function Meters({ deck }: { deck: number }) {
 function Bar({ label, value, max, color, explain }: { label: string; value: number; max: number; color: string; explain: string }) {
   return (
     <Ctl label={label} explain={explain} className="w-full">
-      <div className="flex w-full items-center gap-2 text-[11px] text-zinc-500">
+      <div className="flex w-full items-center gap-2 text-xs text-zinc-500">
         <span className="w-[70px] shrink-0">{label}</span>
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
           <div className="h-full rounded-full transition-[width] duration-75" style={{ width: `${Math.min(100, (value / max) * 100)}%`, background: color }} />
@@ -444,7 +444,7 @@ function MasterQuick({ settings, change }: { settings: StudioDto; change: (f: (s
       <Group title="Echo" explain="The shared echo every deck can send to with its Echo knob. It bounces left and right in time with the music.">
         <QuickKnob id="mixer.echo.level" value={m.echoLevel} min={-60} max={6} def={-3} label="Level" format={(v) => `${Math.round(v)} dB`} />
         <QuickKnob id="mixer.echo.feedback" value={m.echoFeedback} min={0} max={1} def={0.5} label="Repeats" format={pct} />
-        <select value={m.echoTime} onChange={(e) => choose("mixer.echo.time", Number(e.target.value))} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none" aria-label="Echo time">
+        <select value={m.echoTime} onChange={(e) => choose("mixer.echo.time", Number(e.target.value))} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none" aria-label="Echo time">
           {times.map((t, i) => (
             <option key={t} value={i}>
               {t}
@@ -492,22 +492,22 @@ function Loudness({ settings, change }: { settings: StudioDto; change: (f: (s: S
   return (
     <Group title="Loudness target" explain="How loud the finished mix should be. Streaming services turn loud mixes down, so aiming for their level keeps the punch you would otherwise lose.">
       <div className="flex w-full flex-col gap-1.5">
-        <select value={target.id} onChange={(e) => useStudio.getState().set({ target: e.target.value })} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none" aria-label="Loudness target">
+        <select value={target.id} onChange={(e) => useStudio.getState().set({ target: e.target.value })} className="h-7 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none" aria-label="Loudness target">
           {LOUDNESS_TARGETS.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name} ({t.lufs} LUFS)
             </option>
           ))}
         </select>
-        <div className="text-[11px] leading-snug text-zinc-500">{target.hint}</div>
+        <div className="text-xs leading-snug text-zinc-500">{target.hint}</div>
         <div className="flex items-center gap-2">
           <div className="font-mono text-lg leading-none text-zinc-100">{lufs <= -69 ? "–" : lufs}</div>
-          <div className="text-[11px] text-zinc-500">LUFS, last 10 s</div>
+          <div className="text-xs text-zinc-500">LUFS, last 10 s</div>
           <Btn size="sm" className="ml-auto" disabled={diff === null || Math.abs(diff) <= 0.5} onClick={match} title="Sets the master output so the mix sits at the target. Play a typical part of the mix first.">
             <Target size={11} /> Match
           </Btn>
         </div>
-        <div className={clsx("text-[11px]", diff !== null && Math.abs(diff) > 1 ? "text-amber-300" : "text-zinc-400")}>{verdict}</div>
+        <div className={clsx("text-xs", diff !== null && Math.abs(diff) > 1 ? "text-amber-300" : "text-zinc-400")}>{verdict}</div>
       </div>
     </Group>
   );
@@ -531,7 +531,7 @@ function Details({ strip, settings, change }: { strip: number; settings: StudioD
         <Num label="Release" value={c.releaseMs} min={5} max={3000} step={5} unit="ms" onChange={(v) => comp({ releaseMs: v })} hint="How quickly it lets go after a loud moment." />
         <Num label="Ignore bass below" value={c.sidechainHpfHz} min={0} max={500} step={5} unit="Hz" onChange={(v) => comp({ sidechainHpfHz: v })} hint="Stops the kick drum alone from pumping the whole sound." />
         <Num label="Blend" value={Math.round(c.mix * 100)} min={0} max={100} step={1} unit="%" onChange={(v) => comp({ mix: v / 100 })} hint="Below 100% mixes the untouched sound back in (parallel compression)." />
-        <label className="flex items-center gap-2 text-[11px] text-zinc-300">
+        <label className="flex items-center gap-2 text-xs text-zinc-300">
           <input type="checkbox" checked={c.autoMakeup} onChange={(e) => comp({ autoMakeup: e.target.checked })} />
           Make up the lost level automatically
         </label>
@@ -549,7 +549,7 @@ function Details({ strip, settings, change }: { strip: number; settings: StudioD
         <Num label="Drive" value={settings.driveDb} min={0} max={30} step={0.5} unit="dB" onChange={(v) => change((s) => ({ ...s, driveDb: v }))} hint="More drive is warmer, then dirtier." />
         <Num label="Stereo width" value={Math.round(settings.width * 100)} min={0} max={200} step={1} unit="%" onChange={(v) => change((s) => ({ ...s, width: v / 100 }))} hint="0% is mono, 100% unchanged, 200% extra wide. Bass is kept in the middle." />
         <Num label="Output" value={settings.outputDb} min={-24} max={24} step={0.5} unit="dB" onChange={(v) => change((s) => ({ ...s, outputDb: v }))} hint={master ? "The level of the whole mix after this strip." : "The level after this strip, before the fader."} />
-        <button type="button" className="mt-1 flex items-center gap-1 self-start rounded px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-white/10 hover:text-zinc-200" onClick={() => change(() => defaultStudio())}>
+        <button type="button" className="mt-1 flex items-center gap-1 self-start rounded px-1.5 py-0.5 text-xs text-zinc-500 hover:bg-white/10 hover:text-zinc-200" onClick={() => change(() => defaultStudio())}>
           <RotateCcw size={11} /> Reset this strip
         </button>
       </Card>
@@ -562,7 +562,7 @@ function Details({ strip, settings, change }: { strip: number; settings: StudioD
 function Section({ title, on, onToggle, explain }: { title: string; on: boolean; onToggle: (on: boolean) => void; explain: string }) {
   return (
     <Ctl label={title} explain={explain}>
-      <button type="button" onClick={() => onToggle(!on)} className={clsx("flex h-6 items-center gap-1.5 rounded-md border px-2 text-[11px] font-semibold uppercase tracking-wider", on ? "border-[var(--accent)]/50 text-zinc-100" : "border-white/10 text-zinc-500")} aria-pressed={on}>
+      <button type="button" onClick={() => onToggle(!on)} className={clsx("flex h-6 items-center gap-1.5 rounded-md border px-2 text-xs font-semibold uppercase tracking-wider", on ? "border-[var(--accent)]/50 text-zinc-100" : "border-white/10 text-zinc-500")} aria-pressed={on}>
         <Power size={10} className={on ? "text-[var(--accent)]" : undefined} /> {title}
       </button>
     </Ctl>
@@ -573,7 +573,7 @@ function Group({ title, explain, children }: { title: string; explain?: string; 
   return (
     <div className="flex flex-col gap-1.5">
       <Ctl label={title} explain={explain} className="self-start">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{title}</div>
+        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{title}</div>
       </Ctl>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>
@@ -592,7 +592,7 @@ function Card({ title, on, onToggle, explain, children }: { title: string; on: b
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1" title={hint}>
-      <div className="text-[11px] text-zinc-500">{label}</div>
+      <div className="text-xs text-zinc-500">{label}</div>
       {children}
     </div>
   );
@@ -618,15 +618,15 @@ function Num({ label, value, min, max, step, unit, hint, onChange }: { label?: s
         onChange={(e) => setText(e.target.value)}
         onBlur={(e) => commit(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && commit((e.target as HTMLInputElement).value)}
-        className="h-7 w-20 rounded-md border border-white/10 bg-zinc-950 px-1.5 font-mono text-[11px] text-zinc-100 outline-none focus:border-[var(--accent)]/60"
+        className="h-7 w-20 rounded-md border border-white/10 bg-zinc-950 px-1.5 font-mono text-xs text-zinc-100 outline-none focus:border-[var(--accent)]/60"
       />
-      <span className="w-5 text-[11px] text-zinc-500">{unit}</span>
+      <span className="w-5 text-xs text-zinc-500">{unit}</span>
     </div>
   );
   if (!label) return box;
   return (
     <div className="flex items-center justify-between gap-2" title={hint}>
-      <span className="text-[11px] text-zinc-400">{label}</span>
+      <span className="text-xs text-zinc-400">{label}</span>
       {box}
     </div>
   );

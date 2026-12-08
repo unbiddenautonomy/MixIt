@@ -246,7 +246,7 @@ function DragPreview({ drag }: { drag: Drag }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-50" aria-live="polite">
       {d && <div className={clsx("absolute rounded-lg border-2", d.why ? "border-red-400/70 bg-red-500/10" : "border-[var(--accent)] bg-[var(--accent)]/15")} style={{ left: d.box.left, top: d.box.top, width: d.box.width, height: d.box.height }} />}
-      <div className="absolute max-w-xs rounded-md border border-white/10 bg-zinc-900/95 px-2 py-1 text-[11px] text-zinc-200 shadow-lg" style={{ left: drag.x + 14, top: drag.y + 14 }}>
+      <div className="absolute max-w-xs rounded-md border border-white/10 bg-zinc-900/95 px-2 py-1 text-xs text-zinc-200 shadow-lg" style={{ left: drag.x + 14, top: drag.y + 14 }}>
         {d?.why ?? (d ? `Move ${name} here` : `Move ${name}: point at another part`)}
       </div>
     </div>
@@ -285,7 +285,7 @@ function GroupBar({ node, vertical }: { node: Split; vertical: boolean }) {
       aria-expanded={false}
       onClick={open}
       className={clsx(
-        "flex min-h-0 min-w-0 flex-1 shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.06] bg-zinc-900/60 text-[11px] font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100",
+        "flex min-h-0 min-w-0 flex-1 shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.06] bg-zinc-900/60 text-xs font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100",
         vertical ? "h-full flex-col justify-start py-2" : "w-full flex-row px-2",
         auto && "border-dashed",
       )}
@@ -417,7 +417,7 @@ function StackView({ node, parentDir }: { node: Stack; parentDir: "row" | "col" 
   const FoldIcon = parentDir === "row" ? ChevronLeft : ChevronUp;
   return (
     <section className={clsx("flex min-h-0 min-w-0 flex-1 flex-col", ctx.editing && "rounded-lg outline outline-1 -outline-offset-1 outline-[var(--accent)]/25")} data-stack={shown.unit} data-drop={shown.unit} data-units={units} aria-label={UNITS[shown.unit].name}>
-      <div role="tablist" className="flex shrink-0 items-center gap-0.5 px-1 text-[11px]" style={{ height: TAB_PX }}>
+      <div role="tablist" className="flex shrink-0 items-center gap-0.5 px-1 text-xs" style={{ height: TAB_PX }}>
         {places.map((p) => {
           const active = p === shown;
           return (
@@ -463,7 +463,7 @@ function FoldedBar({ unit, units, vertical, auto, onOpen }: { unit: UnitId; unit
       aria-expanded={false}
       onClick={onOpen}
       className={clsx(
-        "flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.06] bg-zinc-900/60 text-[11px] font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100",
+        "flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.06] bg-zinc-900/60 text-xs font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100",
         vertical ? "h-full flex-col justify-start py-2" : "w-full flex-row px-2",
         auto && "border-dashed",
       )}

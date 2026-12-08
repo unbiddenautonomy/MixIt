@@ -60,12 +60,12 @@ export function Suggestions() {
           )}
         </div>
         {suggestFor != null && (
-          <button type="button" className="text-[11px] text-sky-300 hover:underline" onClick={() => useLibrary.getState().set({ suggestFor: null })}>
+          <button type="button" className="text-xs text-sky-300 hover:underline" onClick={() => useLibrary.getState().set({ suggestFor: null })}>
             follow the decks
           </button>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <span className="text-[11px] text-zinc-500">Energy</span>
+          <span className="text-xs text-zinc-500">Energy</span>
           <Segmented
             value={energy}
             onChange={(e) => useLibrary.getState().set({ energy: e })}
@@ -94,17 +94,17 @@ export function Suggestions() {
                 className="group flex cursor-default flex-col gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.025] p-2.5 hover:border-white/[0.12] hover:bg-white/[0.05]"
               >
                 <div className="flex items-start gap-2">
-                  <div className="relative w-5 pt-0.5 text-right font-mono text-[11px] text-zinc-600">
+                  <div className="relative w-5 pt-0.5 text-right font-mono text-xs text-zinc-600">
                     <span className="group-hover:invisible">{i + 1}</span>
                     <PreviewButton row={t} className="absolute right-0 top-0" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[13px] font-medium text-zinc-100">{t.title}</div>
-                    <div className="truncate text-[11px] text-zinc-400">{t.artist}</div>
+                    <div className="truncate text-xs text-zinc-400">{t.artist}</div>
                   </div>
                   <div className="text-right">
                     <div className="font-mono text-xs text-zinc-200">{fmtBpm(t.bpm)}</div>
-                    <div className="font-mono text-[11px] font-semibold" style={{ color: inkColor(keyColor(key)) }}>
+                    <div className="font-mono text-xs font-semibold" style={{ color: inkColor(keyColor(key)) }}>
                       {keyLabel(key, notation)}
                     </div>
                   </div>
@@ -113,8 +113,8 @@ export function Suggestions() {
                   <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
                     <div className={clsx("h-full rounded-full", s.score > 0.75 ? "bg-emerald-400" : s.score > 0.5 ? "bg-sky-400" : "bg-zinc-400")} style={{ width: `${Math.round(Math.max(0, Math.min(1, s.score)) * 100)}%` }} />
                   </div>
-                  <span className="font-mono text-[11px] text-zinc-500">{Math.round(s.score * 100)}</span>
-                  <span className="font-mono text-[11px] text-zinc-600">{clock(t.duration)}</span>
+                  <span className="font-mono text-xs text-zinc-500">{Math.round(s.score * 100)}</span>
+                  <span className="font-mono text-xs text-zinc-600">{clock(t.duration)}</span>
                   {seed && <HearButton from={seed} to={t} i={i} />}
                 </div>
                 <div className="flex flex-wrap gap-1 pl-7">
@@ -128,7 +128,7 @@ export function Suggestions() {
                 </div>
                 {reasons.length > 0 && (
                   // Two lines at most; every reason shows on hover.
-                  <p className="line-clamp-2 pl-7 text-[11px] leading-snug text-zinc-400" title={s.reasons.join(" ")}>
+                  <p className="line-clamp-2 pl-7 text-xs leading-snug text-zinc-400" title={s.reasons.join(" ")}>
                     {reasons.join(" · ")}
                   </p>
                 )}
@@ -156,7 +156,7 @@ function HearButton({ from, to, i }: { from: TrackRow; to: TrackRow; i: number }
       }}
       title={hearing ? "Stop hearing this mix" : `Hear ${to.title} mixed in after ${from.title}, in your headphones, the way Auto DJ would do it`}
       aria-label={hearing ? "Stop hearing this mix" : `Hear the mix into ${to.title}`}
-      className={clsx("flex items-center gap-1 rounded px-1 text-[11px]", hearing ? "bg-sky-400/15 text-sky-200" : "text-zinc-400 hover:bg-white/10 hover:text-zinc-100")}
+      className={clsx("flex items-center gap-1 rounded px-1 text-xs", hearing ? "bg-sky-400/15 text-sky-200" : "text-zinc-400 hover:bg-white/10 hover:text-zinc-100")}
       data-testid={`hear-suggestion-${i}`}
     >
       <Headphones size={10} /> {hearing ? "Hearing" : "Hear the mix"}
@@ -168,7 +168,7 @@ function Chip({ tone, children }: { tone: "zinc" | "sky" | "emerald"; children: 
   return (
     <span
       className={clsx(
-        "rounded px-1.5 py-px text-[11px] font-medium",
+        "rounded px-1.5 py-px text-xs font-medium",
         tone === "sky" ? "bg-sky-400/15 text-sky-300" : tone === "emerald" ? "bg-emerald-400/15 text-emerald-300" : "bg-white/[0.07] text-zinc-300",
       )}
     >

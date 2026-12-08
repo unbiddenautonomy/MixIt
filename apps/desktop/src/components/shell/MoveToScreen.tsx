@@ -63,7 +63,7 @@ export function MoveToScreen({ part }: { part: Part }) {
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content align="end" sideOffset={4} className="menu">
-            <DropdownMenu.Label className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{PART_NAMES[part]}</DropdownMenu.Label>
+            <DropdownMenu.Label className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">{PART_NAMES[part]}</DropdownMenu.Label>
             {targets.map((s) => (
               <DropdownMenu.Item key={s.name} className="menu-item" onSelect={() => void movePart(part, s)}>
                 Move to {screenLabel(screens, s)}
@@ -74,7 +74,7 @@ export function MoveToScreen({ part }: { part: Part }) {
                 Back to the main window
               </DropdownMenu.Item>
             )}
-            {targets.length === 0 && !away && <div className="max-w-[16rem] px-2 py-1.5 text-[11px] leading-snug text-zinc-400">Connect another screen to move this there. MixIt remembers where you put things for each set of screens.</div>}
+            {targets.length === 0 && !away && <div className="max-w-[16rem] px-2 py-1.5 text-xs leading-snug text-zinc-400">Connect another screen to move this there. MixIt remembers where you put things for each set of screens.</div>}
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>

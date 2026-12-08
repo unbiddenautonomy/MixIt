@@ -92,14 +92,14 @@ export function HistoryButtons() {
         <Popover.Trigger asChild>
           <Btn size="sm" tone="ghost" aria-label="Edit history" title="Every change you made. Click one to go back to it.">
             <History size={12} />
-            {undo.length > 0 && <span className="font-mono text-[11px] text-zinc-400">{undo.length}</span>}
+            {undo.length > 0 && <span className="font-mono text-xs text-zinc-400">{undo.length}</span>}
           </Btn>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content side="bottom" align="end" sideOffset={6} className="z-50 flex max-h-96 w-72 flex-col overflow-hidden rounded-xl border border-white/10 bg-zinc-900/95 text-xs shadow-2xl backdrop-blur">
             <div className="border-b border-white/[0.06] px-3 py-2">
               <div className="font-semibold text-zinc-100">History</div>
-              <p className="text-[11px] text-zinc-500">Click a step to go back to it. Steps after it stay here until you change something.</p>
+              <p className="text-xs text-zinc-500">Click a step to go back to it. Steps after it stay here until you change something.</p>
             </div>
             <div className="flex flex-col overflow-y-auto p-1">
               {[base, ...undo, ...redo].map((label, i) => {
@@ -112,7 +112,7 @@ export function HistoryButtons() {
                     onClick={() => jumpHistory(i)}
                     className={clsx("flex items-center gap-2 rounded-md px-2 py-1 text-left", now ? "bg-[var(--accent)]/15 text-zinc-50" : future ? "text-zinc-600 hover:bg-white/5" : "text-zinc-300 hover:bg-white/5")}
                   >
-                    <span className="w-5 text-right font-mono text-[11px] text-zinc-600">{i}</span>
+                    <span className="w-5 text-right font-mono text-xs text-zinc-600">{i}</span>
                     <span className="flex-1 truncate">{label}</span>
                     {now && <Check size={11} className="text-[var(--accent-ink)]" />}
                   </button>
@@ -136,7 +136,7 @@ export function IssuesButton({ project, select }: { project: MixProject; select:
   if (!project.clips.length) return null;
   if (!issues.length)
     return (
-      <span className="flex items-center gap-1 text-[11px] text-emerald-300/80" title="No clashing keys, no two clips on one deck at once, and no track stretched too far from its own tempo.">
+      <span className="flex items-center gap-1 text-xs text-emerald-300/80" title="No clashing keys, no two clips on one deck at once, and no track stretched too far from its own tempo.">
         <Check size={11} /> No problems
       </span>
     );
@@ -154,7 +154,7 @@ export function IssuesButton({ project, select }: { project: MixProject; select:
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
-        <button type="button" className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300 hover:bg-amber-500/25">
+        <button type="button" className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-300 hover:bg-amber-500/25">
           <AlertTriangle size={11} /> {issues.length} problem{issues.length === 1 ? "" : "s"}
         </button>
       </Popover.Trigger>
@@ -192,8 +192,8 @@ export function TempoLane({ project, ppb, beats }: { project: MixProject; ppb: n
   return (
     <div className="flex border-b border-white/[0.06]" style={{ height: TEMPO_H }}>
       <div className="sticky left-0 z-10 flex w-20 shrink-0 flex-col justify-center border-r border-white/[0.06] bg-zinc-950 px-2">
-        <span className="text-[11px] font-semibold text-amber-300">Tempo</span>
-        <span className="text-[11px] leading-tight text-zinc-600">double-click to add</span>
+        <span className="text-xs font-semibold text-amber-300">Tempo</span>
+        <span className="text-xs leading-tight text-zinc-600">double-click to add</span>
       </div>
       <div
         className="relative flex-1"
@@ -214,7 +214,7 @@ export function TempoLane({ project, ppb, beats }: { project: MixProject; ppb: n
             key={i}
             type="button"
             className={clsx(
-              "absolute top-1 flex h-5 -translate-x-px items-center gap-0.5 rounded-r border-l-2 px-1 font-mono text-[11px]",
+              "absolute top-1 flex h-5 -translate-x-px items-center gap-0.5 rounded-r border-l-2 px-1 font-mono text-xs",
               sel === i ? "border-amber-300 bg-amber-400/30 text-amber-100" : "border-amber-400/70 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20",
             )}
             style={{ left: s.start_beat * ppb, cursor: i > 0 ? "ew-resize" : "pointer" }}
@@ -301,13 +301,13 @@ export function TempoPanel({ project, index }: { project: MixProject; index: num
       )}
       {playing.length > 0 && (
         <div className="flex flex-col gap-1 rounded-lg bg-black/20 p-2">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Playing here</div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Playing here</div>
           {playing.map((c) => {
             const pct = (s.bpm / c.track.bpm - 1) * 100;
             return (
               <div key={c.id} className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate text-zinc-300">{c.name || c.track.title}</span>
-                <span className={clsx("font-mono text-[11px]", Math.abs(pct) > 8 ? "text-amber-300" : "text-zinc-500")}>
+                <span className={clsx("font-mono text-xs", Math.abs(pct) > 8 ? "text-amber-300" : "text-zinc-500")}>
                   {pct >= 0 ? "+" : ""}
                   {pct.toFixed(1)}%
                 </span>
@@ -354,7 +354,7 @@ export function KeyRow({ clip, project }: { clip: Clip; project: MixProject }) {
         <button type="button" className="rounded bg-white/[0.06] px-2 py-0.5" onClick={() => shift(clip.key_shift - 1)} aria-label="Key down a semitone">
           −
         </button>
-        <span className="flex min-w-16 items-center justify-center gap-1 rounded px-1.5 py-0.5 font-mono text-[11px] font-bold text-zinc-950" style={{ background: keyColor(heard) }}>
+        <span className="flex min-w-16 items-center justify-center gap-1 rounded px-1.5 py-0.5 font-mono text-xs font-bold text-zinc-950" style={{ background: keyColor(heard) }}>
           {heard ? keyLabel(heard, notation) : "?"}
           {clip.key_shift !== 0 && (
             <span className="font-semibold opacity-70">
@@ -370,7 +370,7 @@ export function KeyRow({ clip, project }: { clip: Clip; project: MixProject }) {
       {own ? (
         out && outKey ? (
           <div className="flex items-center gap-1.5 pl-[72px]">
-            <span className={clsx("flex-1 text-[11px] leading-snug", compat === "clash" || compat === "shift" ? "text-amber-300" : "text-emerald-300/90")}>
+            <span className={clsx("flex-1 text-xs leading-snug", compat === "clash" || compat === "shift" ? "text-amber-300" : "text-emerald-300/90")}>
               {compat === "same" || compat === "match" ? `Fits with “${out.name || out.track.title}”` : compat === "boost" ? "An energy lift from the last track" : `Clashes with “${out.name || out.track.title}” (${keyLabel(keyDto(outKey), notation)})`}
             </span>
             {match !== null && match !== Math.round(clip.key_shift) && (compat === "clash" || compat === "shift") && (
@@ -381,7 +381,7 @@ export function KeyRow({ clip, project }: { clip: Clip; project: MixProject }) {
           </div>
         ) : null
       ) : (
-        <p className="pl-[72px] text-[11px] text-zinc-600">This track's key is not known, so MixIt cannot check it.</p>
+        <p className="pl-[72px] text-xs text-zinc-600">This track's key is not known, so MixIt cannot check it.</p>
       )}
     </div>
   );
@@ -424,7 +424,7 @@ export function EffectRow({ clip }: { clip: Clip }) {
           </select>
         )}
       </div>
-      {clip.fx && !hasMix && <p className="pl-[72px] text-[11px] leading-snug text-amber-300/90">Draw “FX amount” below to bring the effect in. At zero you will not hear it.</p>}
+      {clip.fx && !hasMix && <p className="pl-[72px] text-xs leading-snug text-amber-300/90">Draw “FX amount” below to bring the effect in. At zero you will not hear it.</p>}
     </div>
   );
 }
@@ -452,7 +452,7 @@ export function TransitionSection({ clip, project }: { clip: Clip; project: MixP
   };
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Transition in</div>
+      <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Transition in</div>
       <p className="leading-snug text-zinc-500">
         From “{outName}”. {overlap > 0 ? `They play together for ${Math.round(overlap)} beats (${(overlap / 4).toFixed(overlap % 4 ? 1 : 0)} bars).` : "They do not overlap yet."}
       </p>
@@ -512,7 +512,7 @@ export function TransitionSection({ clip, project }: { clip: Clip; project: MixP
         </Btn>
       </div>
       {tpl && (
-        <button type="button" className="self-start text-[11px] text-zinc-500 hover:text-red-300" onClick={() => (useTemplates.getState().remove(tpl.id), setChoice("BassSwap"))}>
+        <button type="button" className="self-start text-xs text-zinc-500 hover:text-red-300" onClick={() => (useTemplates.getState().remove(tpl.id), setChoice("BassSwap"))}>
           Delete “{tpl.name}”
         </button>
       )}

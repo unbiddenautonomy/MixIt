@@ -35,7 +35,7 @@ export function TopBar() {
   const plain = useApp((s) => s.mixer.bypass);
   return (
     <header className="flex h-10 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-zinc-950/80 px-3 backdrop-blur" data-tauri-drag-region>
-      <div className="flex items-center gap-2 pr-1">
+      <div className="flex shrink-0 items-center gap-2 pr-1">
         <Logo />
         {/* Pro's extra readouts need the room on a laptop; the logo stays. */}
         <span className={clsx("wordmark text-sm font-bold tracking-tight text-zinc-100", pro && "hidden min-[1440px]:inline")}>MixIt</span>
@@ -76,7 +76,7 @@ export function TopBar() {
             aria-label="Sampler pads"
           >
             <Grid2x2 size={14} />
-            <span className="hidden xl:inline">Pads</span>
+            <span className={pro ? "hidden min-[1440px]:inline" : "hidden xl:inline"}>Pads</span>
           </Btn>
         </Ctl>
         {settings?.layoutEngine && <EditLayoutButton />}
@@ -224,7 +224,7 @@ function Loudness() {
   return (
     <Ctl label="Loudness" explain="How loud the whole mix is right now (in LUFS). Clubs and streaming sit around −14 to −8; louder only squashes the sound. The orange number is how much MixIt is turning it down to stop distortion.">
       <span className="flex items-baseline gap-1 font-mono text-xs tabular-nums">
-        <span className={lufs > -6 ? "text-orange-400" : "text-zinc-200"}>{lufs <= -69 ? "–" : lufs}</span>
+        <span className={clsx("inline-block w-[3ch] text-right", lufs > -6 ? "text-orange-400" : "text-zinc-200")}>{lufs <= -69 ? "–" : lufs}</span>
         <span className="text-zinc-400">LUFS</span>
         {gr < -0.3 && <span className={gr < -4 ? "text-red-400" : "text-orange-400"}>{gr}</span>}
       </span>
@@ -313,6 +313,7 @@ function Health() {
   const audio = useApp((s) => s.audio);
   const load = useTelemetry((s) => Math.round(s.t.load * 100));
   const overruns = useTelemetry((s) => s.t.overruns);
+  const pro = usePro();
   if (!audio) return null;
   const warn = audio.isVirtual || !!audio.warning;
   return (
@@ -331,7 +332,8 @@ function Health() {
         className={clsx("flex items-center gap-1.5 rounded-md px-2 py-1 text-xs", warn ? "bg-amber-500/10 text-amber-300" : "text-zinc-400 hover:bg-white/[0.05]")}
       >
         {warn && <AlertTriangle size={12} />}
-        <span className="max-w-36 truncate">{audio.isVirtual ? "No audio device" : audio.device}</span>
+        {/* The device's name is in the tooltip; Pro needs its room on a laptop. A missing device always says so. */}
+        <span className={clsx("max-w-36 truncate", pro && !audio.isVirtual && "hidden min-[1440px]:inline")}>{audio.isVirtual ? "No audio device" : audio.device}</span>
         <span className={clsx("font-mono", load > 80 ? "text-red-400" : load > 55 ? "text-amber-300" : "text-zinc-500")}>{load}%</span>
         {overruns > 0 && <span className="font-mono text-red-400">{overruns}!</span>}
       </button>

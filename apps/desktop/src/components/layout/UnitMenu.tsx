@@ -33,10 +33,10 @@ export function UnitMenu({ unit, win, env, mirror = false }: { unit: UnitId; win
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content align="end" sideOffset={4} className="menu">
-          <DropdownMenu.Label className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{name}</DropdownMenu.Label>
+          <DropdownMenu.Label className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">{name}</DropdownMenu.Label>
           {mirror && (
             <>
-              <div className="max-w-[16rem] px-2 pb-1 text-[11px] leading-snug text-zinc-500">This is a second view of {name}; its own place is in another window.</div>
+              <div className="max-w-[16rem] px-2 pb-1 text-xs leading-snug text-zinc-500">This is a second view of {name}; its own place is in another window.</div>
               <DropdownMenu.Item className="menu-item" onSelect={() => layoutDoUndoable({ op: "unmirror", unit, win }, `${name} is no longer shown in ${here}.`)}>
                 Stop showing it here
               </DropdownMenu.Item>
@@ -58,11 +58,11 @@ export function UnitMenu({ unit, win, env, mirror = false }: { unit: UnitId; win
               New window on {screenName(env.screens, s)}
             </DropdownMenu.Item>
           ))}
-          {!mirror && !canOpen && <div className="max-w-[16rem] px-2 py-1.5 text-[11px] leading-snug text-zinc-400">MixIt can have up to {MAX_WINDOWS} windows. Send this to one that's open, or close one first.</div>}
+          {!mirror && !canOpen && <div className="max-w-[16rem] px-2 py-1.5 text-xs leading-snug text-zinc-400">MixIt can have up to {MAX_WINDOWS} windows. Send this to one that's open, or close one first.</div>}
           {perf && screens.length > 1 && (
             <>
               <DropdownMenu.Separator className="my-1 h-px bg-white/[0.06]" />
-              <div className="max-w-[16rem] px-2 pb-1 text-[11px] leading-snug text-zinc-500">Swapping moves every window on one screen to the other.</div>
+              <div className="max-w-[16rem] px-2 pb-1 text-xs leading-snug text-zinc-500">Swapping moves every window on one screen to the other.</div>
               {screens
                 .filter((s) => s !== perf)
                 .map((s) => (

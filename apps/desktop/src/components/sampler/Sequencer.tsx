@@ -2,8 +2,8 @@
 // step, in time with the music (the engine places every hit to the sample).
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import clsx from "clsx";
-import { ChevronDown, Play, Square } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ChevronDown, MoreHorizontal, Play, Square } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { tap } from "../../lib/actions";
 import { hex } from "../../lib/format";
@@ -64,6 +64,9 @@ function startPreset(p: Preset) {
   }
 }
 
+/** The grid's width that fits sixteen 24 px squares beside the pad names and row buttons. */
+const SIXTEEN_PX = 64 + 16 * 24 + 15 * 2 + 3 * 3 + 28;
+
 /** Paints squares while the pointer is held down, so a row can be filled in one drag. */
 const paint = { active: false, value: true };
 
@@ -101,7 +104,7 @@ function Cell({ pad, step, on, pitch, tuned, now, color, beatStart }: { pad: num
           setPitch(pad, step, pitch + (e.key === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 12 : 1));
         }
       }}
-      className={clsx("relative h-[15px] min-w-0 flex-1 overflow-hidden rounded-[3px] border transition-colors duration-75", beatStart && step > 0 && "ml-[3px]", now ? "border-white/70" : "border-transparent")}
+      className={clsx("relative h-6 min-w-0 flex-1 overflow-hidden rounded-[4px] border transition-colors duration-75", beatStart && step > 0 && "ml-[3px]", now ? "border-white/70" : "border-transparent")}
       style={{ background: on ? (now ? color : `${color}cc`) : now ? "rgba(255,255,255,0.16)" : beatStart ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.05)" }}
     >
       {on && tuned && <span className="pointer-events-none absolute inset-x-[2px] h-[2px] -translate-y-1/2 rounded-full bg-black/60" style={{ top: `${50 - (Math.max(-12, Math.min(12, pitch)) / 12) * 38}%` }} />}
@@ -109,17 +112,15 @@ function Cell({ pad, step, on, pitch, tuned, now, color, beatStart }: { pad: num
   );
 }
 
-function Row({ pad, page, steps, perBeat, playing }: { pad: number; page: number; steps: number; perBeat: number; playing: number }) {
+function Row({ pad, from, count, perBeat, playing }: { pad: number; from: number; count: number; perBeat: number; playing: number }) {
   const p = useApp((s) => s.pads[pad]);
   const row = useSequencer((s) => s.pads[pad]);
   const pitches = useSequencer((s) => s.pitches[pad]);
   const tuned = useSequencer((s) => s.pitches[pad]?.some((n, i) => n !== 0 && s.pads[pad][i]) ?? false);
   const color = hex(p?.color ?? 0x64748b);
   const empty = !p || p.source.type === "empty";
-  const from = page * PAGE;
-  const count = Math.min(PAGE, steps - from);
   return (
-    <div className={clsx("group flex items-center gap-1", empty && "opacity-40")}>
+    <div className={clsx("flex items-center gap-1", empty && "opacity-40")}>
       <button
         type="button"
         title={empty ? "This pad is empty: put a sound on it in the Pads tab" : `Play ${p.name}. Right-click for more`}
@@ -128,7 +129,7 @@ function Row({ pad, page, steps, perBeat, playing }: { pad: number; page: number
           e.preventDefault();
           clearPattern(pad);
         }}
-        className="flex w-[64px] shrink-0 items-center gap-1 truncate rounded px-1 py-0.5 text-left text-[11px] text-zinc-300 hover:bg-white/[0.06]"
+        className="flex h-6 w-[60px] shrink-0 items-center gap-1 truncate rounded px-1 text-left text-xs text-zinc-300 hover:bg-white/[0.06]"
       >
         <span className="size-2 shrink-0 rounded-full" style={{ background: empty ? "transparent" : color, border: empty ? "1px dashed #52525b" : undefined }} />
         <span className="truncate">{empty ? `Pad ${pad + 1}` : p.name}</span>
@@ -139,15 +140,26 @@ function Row({ pad, page, steps, perBeat, playing }: { pad: number; page: number
           return <Cell key={s} pad={pad} step={s} on={!!row[s]} pitch={pitches?.[s] ?? 0} tuned={tuned} now={s === playing} color={color} beatStart={perBeat > 0 && i % perBeat === 0} />;
         })}
       </div>
-      <div className="hidden w-[22px] shrink-0 flex-col group-hover:flex">
-        <button type="button" title="Move this row one step earlier" onClick={() => shiftRow(pad, -1)} className="h-[9px] text-[11px] leading-none text-zinc-500 hover:text-zinc-200">
-          ◀
-        </button>
-        <button type="button" title="Move this row one step later" onClick={() => shiftRow(pad, 1)} className="h-[9px] text-[11px] leading-none text-zinc-500 hover:text-zinc-200">
-          ▶
-        </button>
-      </div>
-      <span className="w-[22px] shrink-0 group-hover:hidden" />
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <button type="button" aria-label={`Row ${pad + 1} options`} title="Move or clear this row" className="flex size-6 shrink-0 items-center justify-center rounded-md text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100">
+            <MoreHorizontal size={13} />
+          </button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content align="end" sideOffset={4} className="menu">
+            <DropdownMenu.Item className="menu-item" onSelect={() => shiftRow(pad, -1)}>
+              Move the row one step earlier
+            </DropdownMenu.Item>
+            <DropdownMenu.Item className="menu-item" onSelect={() => shiftRow(pad, 1)}>
+              Move the row one step later
+            </DropdownMenu.Item>
+            <DropdownMenu.Item className="menu-item" onSelect={() => clearPattern(pad)}>
+              Clear the row
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
     </div>
   );
 }
@@ -161,22 +173,36 @@ export function Sequencer() {
   const follow = useSequencer((s) => s.follow);
   const padCount = useApp((s) => s.pads.length);
   const playing = useTelemetry((s) => (on ? (s.t.sequencerStep ?? -1) : -1));
-  const pages = Math.ceil(steps / PAGE);
   const perBeat = Math.round(1 / stepBeats);
+  // Sixteen squares at a time where each can be 24 px wide, else eight.
+  const grid = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setWide(el.clientWidth >= SIXTEEN_PX));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const per = wide ? 16 : 8;
+  const pages = Math.ceil(steps / per);
+  const shown = Math.min(pages - 1, Math.floor((page * PAGE) / per));
+  const from = shown * per;
+  const count = Math.min(per, steps - from);
 
   // Follow the playhead across pages.
-  const lastPage = useRef(page);
+  const lastPage = useRef(shown);
   useEffect(() => {
     if (!follow || playing < 0) return;
-    const p = Math.floor(playing / PAGE);
+    const p = Math.floor(playing / per);
     if (p !== lastPage.current && p < pages) {
       lastPage.current = p;
-      useSequencer.setState({ page: p });
+      useSequencer.setState({ page: (p * per) / PAGE });
     }
-  }, [playing, follow, pages]);
+  }, [playing, follow, pages, per]);
   useEffect(() => {
-    lastPage.current = page;
-  }, [page]);
+    lastPage.current = shown;
+  }, [shown]);
 
   useEffect(() => {
     const up = () => (paint.active = false);
@@ -192,15 +218,15 @@ export function Sequencer() {
           aria-label={on ? "Stop the sequencer" : "Play the sequencer"}
           title={on ? "Stop the pattern" : "Play the pattern in time with the music (or on its own at the current tempo)"}
           onClick={() => setSequencerOn(!on)}
-          className={clsx("flex h-7 items-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition-colors", on ? "bg-[var(--accent)] text-black" : "bg-white/10 text-zinc-100 hover:bg-white/15")}
+          className={clsx("flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-semibold transition-colors", on ? "bg-[var(--accent)] text-black" : "bg-white/10 text-zinc-100 hover:bg-white/15")}
         >
           {on ? <Square size={11} /> : <Play size={11} />}
           {on ? "Stop" : "Play"}
         </button>
         <Segmented value={stepBeats} onChange={setStepBeats} options={RATE_OPTIONS} />
         <div className="ml-auto flex items-center gap-1" title="Swing pushes every second square a little later, for a looser, bouncier groove">
-          <Knob value={swing} min={0} max={0.5} def={0} size={22} onChange={setSwing} />
-          <span className="w-[30px] text-[11px] tabular-nums text-zinc-400">{Math.round(swing * 200)}%</span>
+          <Knob value={swing} min={0} max={0.5} def={0} size={24} onChange={setSwing} />
+          <span className="w-[30px] text-xs tabular-nums text-zinc-400">{Math.round(swing * 200)}%</span>
         </div>
       </div>
       <div className="flex items-center gap-1.5">
@@ -208,7 +234,7 @@ export function Sequencer() {
           aria-label="Number of steps"
           value={steps}
           onChange={(e) => setSteps(Number(e.target.value))}
-          className="h-6 shrink-0 rounded-md border border-white/10 bg-black/30 px-1 text-[11px] text-zinc-200"
+          className="h-6 shrink-0 rounded-md border border-white/10 bg-black/30 px-1 text-xs text-zinc-200"
           title={`How many squares the pattern has before it repeats (now ${lengthText(steps * stepBeats)})`}
         >
           {STEP_OPTIONS.map((n) => (
@@ -223,15 +249,16 @@ export function Sequencer() {
               <button
                 key={i}
                 type="button"
-                onClick={() => setPage(i)}
-                title={`Show steps ${i * PAGE + 1} to ${Math.min(steps, (i + 1) * PAGE)}`}
-                className={clsx("relative h-6 w-5 rounded-md text-[11px] tabular-nums", i === page ? "bg-white/15 text-zinc-50" : "text-zinc-400 hover:text-zinc-200")}
+                onClick={() => setPage((i * per) / PAGE)}
+                title={`Show steps ${i * per + 1} to ${Math.min(steps, (i + 1) * per)}`}
+                aria-pressed={i === shown}
+                className={clsx("relative h-6 w-6 rounded-md text-xs tabular-nums", i === shown ? "bg-white/15 text-zinc-50" : "text-zinc-400 hover:text-zinc-200")}
               >
                 {i + 1}
-                {playing >= 0 && Math.floor(playing / PAGE) === i && <span className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-[var(--accent)]" />}
+                {playing >= 0 && Math.floor(playing / per) === i && <span className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-[var(--accent)]" />}
               </button>
             ))}
-            <label className="ml-0.5 flex items-center gap-1 text-[11px] text-zinc-400" title="Turn the page with the playhead">
+            <label className="ml-0.5 flex items-center gap-1 text-xs text-zinc-400" title="Turn the page with the playhead">
               <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} className="accent-[var(--accent)]" />
               Follow
             </label>
@@ -239,24 +266,24 @@ export function Sequencer() {
         )}
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
-            <button type="button" className="ml-auto flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-white/10 px-1.5 text-[11px] text-zinc-300 hover:bg-white/[0.06]">
+            <button type="button" className="ml-auto flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-white/10 px-1.5 text-xs text-zinc-300 hover:bg-white/[0.06]">
               Patterns <ChevronDown size={11} />
             </button>
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
             <DropdownMenu.Content align="end" sideOffset={4} className="menu max-w-[260px]">
-              <DropdownMenu.Label className="px-2 py-1 text-[11px] uppercase tracking-wide text-zinc-500">Start from a pattern</DropdownMenu.Label>
+              <DropdownMenu.Label className="px-2 py-1 text-xs uppercase tracking-wide text-zinc-500">Start from a pattern</DropdownMenu.Label>
               {PRESETS.map((p) => (
                 <DropdownMenu.Item key={p.id} className="menu-item flex-col items-start" onSelect={() => startPreset(p)}>
                   <span>{p.name}</span>
-                  <span className="text-[11px] leading-snug text-zinc-500">{p.help}</span>
+                  <span className="text-xs leading-snug text-zinc-500">{p.help}</span>
                 </DropdownMenu.Item>
               ))}
               <DropdownMenu.Separator className="my-1 h-px bg-white/10" />
               {notesAvailable() && (
                 <DropdownMenu.Item className="menu-item flex-col items-start" onSelect={() => openPadNotes()}>
                   <span>Turn a pad's notes into a pattern…</span>
-                  <span className="text-[11px] leading-snug text-zinc-500">Hears a riff, bassline or hummed tune and plays it back on any pad.</span>
+                  <span className="text-xs leading-snug text-zinc-500">Hears a riff, bassline or hummed tune and plays it back on any pad.</span>
                 </DropdownMenu.Item>
               )}
               <DropdownMenu.Item className="menu-item" disabled={steps * 2 > 64} onSelect={doublePattern}>
@@ -272,17 +299,17 @@ export function Sequencer() {
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
       </div>
-      <div className="flex flex-col gap-[3px] select-none" onPointerLeave={() => (paint.active = false)}>
+      <div ref={grid} className="flex flex-col gap-[3px] select-none" onPointerLeave={() => (paint.active = false)}>
         {Array.from({ length: padCount }, (_, i) => (
-          <Row key={i} pad={i} page={page} steps={steps} perBeat={perBeat} playing={playing} />
+          <Row key={i} pad={i} from={from} count={count} perBeat={perBeat} playing={playing} />
         ))}
-        <div className="flex gap-1 pl-[68px] pr-[26px]">
+        <div className="flex gap-1 pl-[64px] pr-[28px]">
           <div className="flex flex-1 gap-[2px]">
-            {Array.from({ length: Math.min(PAGE, steps - page * PAGE) }, (_, i) => {
-              const s = page * PAGE + i;
+            {Array.from({ length: count }, (_, i) => {
+              const s = from + i;
               const beatStart = perBeat > 0 && i % perBeat === 0;
               return (
-                <span key={s} className={clsx("min-w-0 flex-1 text-center text-[11px] tabular-nums", beatStart && i > 0 && "ml-[3px]", s === playing ? "text-[var(--accent)]" : "text-zinc-600")}>
+                <span key={s} className={clsx("min-w-0 flex-1 text-center text-xs tabular-nums", beatStart && i > 0 && "ml-[3px]", s === playing ? "text-[var(--accent)]" : "text-zinc-600")}>
                   {beatStart ? Math.floor((s * stepBeats) % 4) + 1 : ""}
                 </span>
               );
@@ -290,8 +317,8 @@ export function Sequencer() {
           </div>
         </div>
       </div>
-      <p className="text-[11px] leading-snug text-zinc-400">
-        Tap squares to place a pad's sound on that step, or drag across a row. Scroll over a lit square to play it higher or lower. The pattern loops in time with the playing track, so it always lands on the beat. Click a pad name to hear it; right-click it to clear its row.
+      <p className="text-xs leading-snug text-zinc-400">
+        Tap squares to place a pad's sound on that step, or drag across a row. Scroll over a lit square to play it higher or lower. The pattern loops in time with the playing track, so it always lands on the beat. Click a pad name to hear it; its ⋯ button moves or clears its row.
       </p>
       <PadNotesDialog />
     </div>

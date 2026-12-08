@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Repeat, RotateC
 import { backend } from "../../backend";
 import type { CueDto } from "../../backend/types";
 import { choose, press, release, setOn, tap } from "../../lib/actions";
-import { clock, hex } from "../../lib/format";
+import { clock, hex, inkOn } from "../../lib/format";
 import { beatsIn, HOT_CUE_COLORS } from "../../lib/waveform";
 import { JUMP_LABELS, KEYPAD_RANGES, LOOP_LABELS, ROLL_BEATS, SLICE_BARS, useApp, useNotation, usePro } from "../../store/app";
 import { keyColor, keyDto, keyFromIndex, keyLabel, transpose } from "../../lib/keys";
@@ -135,11 +135,11 @@ function HotCues({ deck }: { deck: number }) {
                 // Empty pads stay in the background so the cues you have saved stand out.
                 c ? "border-transparent text-zinc-950" : "border-dashed border-white/15 bg-transparent text-zinc-400 hover:border-white/30 hover:bg-white/[0.04] hover:text-zinc-100",
               )}
-              style={c ? { background: color, boxShadow: `0 0 14px -6px ${color}` } : undefined}
+              style={c ? { background: color, color: inkOn(color ?? ""), boxShadow: `0 0 14px -6px ${color}` } : undefined}
             >
               <span className={clsx("max-w-full truncate font-bold leading-none", c ? "text-xs" : "text-[13px]")}>{c?.label || i + 1}</span>
               {c && (
-                <span className="flex max-w-full items-center font-mono text-xs leading-none opacity-80">
+                <span className="flex max-w-full items-center font-mono text-xs leading-none">
                   {clock(c.seconds)}
                   {c.loopSeconds ? <Repeat size={9} className="ml-0.5 shrink-0" /> : null}
                 </span>

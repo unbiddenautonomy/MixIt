@@ -134,7 +134,7 @@ function Body() {
               ))}
             </select>
           </label>
-          {Math.max(high - pattern.root, pattern.root - low) > MAX_PITCH && <p className="text-[11px] text-zinc-500">Notes more than two octaves away move by an octave to stay in range.</p>}
+          {Math.max(high - pattern.root, pattern.root - low) > MAX_PITCH && <p className="text-xs text-zinc-500">Notes more than two octaves away move by an octave to stay in range.</p>}
           <div className="flex justify-end gap-2">
             <Btn size="sm" onClick={() => usePadNotes.setState({ open: false })}>
               Cancel

@@ -102,7 +102,7 @@ function Toolbar({ movable }: { movable: boolean }) {
       </div>
       {/* Auto DJ shows its own queue count; the library row count there would read as the queue's. */}
       {source.type !== "care" && source.type !== "insights" && source.type !== "autodj" && (
-        <span className="font-mono text-[11px] text-zinc-500">
+        <span className="font-mono text-xs text-zinc-500">
           {rows}
           {selected > 1 && ` · ${selected} selected`}
         </span>
@@ -167,7 +167,7 @@ function Toolbar({ movable }: { movable: boolean }) {
           </Btn>
         )}
         {job && (
-          <div className="flex items-center gap-2 rounded-md bg-white/[0.05] px-2 py-1 text-[11px] text-zinc-300">
+          <div className="flex items-center gap-2 rounded-md bg-white/[0.05] px-2 py-1 text-xs text-zinc-300">
             <Loader2 size={12} className="animate-spin text-sky-300" />
             <span className="max-w-48 truncate">{job.message || (job.kind === "scan" ? "Scanning" : "Analysing")}</span>
             {job.total > 0 && <span className="font-mono text-zinc-500">{job.done}/{job.total}</span>}
@@ -341,12 +341,12 @@ function QueryHelp() {
                   refreshRows();
                 }}
               >
-                <code className="rounded bg-white/[0.06] px-1 font-mono text-[11px] text-sky-300">{q}</code>
+                <code className="rounded bg-white/[0.06] px-1 font-mono text-xs text-sky-300">{q}</code>
                 <span className="text-zinc-400">{d}</span>
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-zinc-500">The same language makes smart playlists: press the wand beside the search to keep a search as one.</p>
+          <p className="mt-2 text-xs text-zinc-500">The same language makes smart playlists: press the wand beside the search to keep a search as one.</p>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

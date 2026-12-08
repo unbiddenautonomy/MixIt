@@ -143,7 +143,7 @@ function SetUp({ status, working }: { status: MakeStatus; working: boolean }) {
         <div className="flex flex-col gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/[0.05] p-3 text-xs text-zinc-300">
           <span>First install uv, the small tool that sets up the helper's Python. Paste this into Terminal, then come back:</span>
           <div className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 select-all truncate rounded bg-black/40 px-2 py-1 font-mono text-[11px] text-zinc-200">{status.uvInstall}</code>
+            <code className="min-w-0 flex-1 select-all truncate rounded bg-black/40 px-2 py-1 font-mono text-xs text-zinc-200">{status.uvInstall}</code>
             <Btn size="sm" onClick={() => void copy()}>
               <Copy size={12} /> Copy
             </Btn>
@@ -154,7 +154,7 @@ function SetUp({ status, working }: { status: MakeStatus; working: boolean }) {
         <Working />
       ) : (
         <div className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-[11px] text-zinc-500" title={status.folder}>
+          <span className="min-w-0 flex-1 truncate text-xs text-zinc-500" title={status.folder}>
             Into {status.folder}
           </span>
           <Btn tone="accent" onClick={() => void backend().makeInstall().catch((e) => toast.error(String(e)))}>
@@ -215,7 +215,7 @@ function Form({ working }: { working: boolean }) {
         <span>Name</span>
         <input aria-label="Track name" className={field} placeholder="From the description" value={r.name} onChange={(e) => set({ name: e.target.value })} />
       </div>
-      <p className="text-[11px] leading-snug text-zinc-500">The track is saved in your music folder under “Made” and added to the library. Before you play it in public, check it doesn't sound too close to someone else's song.</p>
+      <p className="text-xs leading-snug text-zinc-500">The track is saved in your music folder under “Made” and added to the library. Before you play it in public, check it doesn't sound too close to someone else's song.</p>
       {working ? (
         <Working />
       ) : (

@@ -51,13 +51,13 @@ export function TagEditor({ ids }: { ids: number[] }) {
           return (
             <span
               key={t.name}
-              className={clsx("flex h-5 items-center gap-0.5 rounded-full pl-2 pr-0.5 text-[11px]", partial && "opacity-60")}
+              className={clsx("flex h-5 items-center gap-0.5 rounded-full pl-2 pr-0.5 text-xs", partial && "opacity-60")}
               style={tagStyle(t.name, colorOf(t.name))}
               data-testid="tag-chip"
               title={partial ? `On ${t.count} of the ${ids.length} tracks` : undefined}
             >
               {t.name}
-              {partial && <span className="ml-0.5 text-[11px] opacity-80">{t.count}/{ids.length}</span>}
+              {partial && <span className="ml-0.5 text-xs opacity-80">{t.count}/{ids.length}</span>}
               {partial && (
                 <button type="button" onClick={() => add(t.name)} aria-label={`Put ${t.name} on all selected`} title="Put it on all of them" className="rounded-full p-0.5 hover:bg-white/15">
                   <Plus size={9} />
@@ -69,7 +69,7 @@ export function TagEditor({ ids }: { ids: number[] }) {
             </span>
           );
         })}
-        {tally.length === 0 && !focus && <span className="text-[11px] text-zinc-600">No tags yet.</span>}
+        {tally.length === 0 && !focus && <span className="text-xs text-zinc-600">No tags yet.</span>}
       </div>
       <div className="relative">
         <input
@@ -99,7 +99,7 @@ export function TagEditor({ ids }: { ids: number[] }) {
           }}
           placeholder={many ? "Tag all selected: vocal, peak time…" : "Add a tag: vocal, peak time…"}
           aria-label="Add a tag"
-          className="h-6 w-full rounded bg-white/[0.04] px-1.5 text-[11px] text-zinc-200 outline-none placeholder:text-zinc-600 focus:bg-white/[0.07]"
+          className="h-6 w-full rounded bg-white/[0.04] px-1.5 text-xs text-zinc-200 outline-none placeholder:text-zinc-600 focus:bg-white/[0.07]"
           data-testid="tag-input"
         />
         {focus && (offered.length > 0 || text.trim() !== "") && (
@@ -114,16 +114,16 @@ export function TagEditor({ ids }: { ids: number[] }) {
                   e.preventDefault();
                   add(n);
                 }}
-                className={clsx("flex h-6 items-center gap-1.5 rounded px-1.5 text-left text-[11px] text-zinc-300", pick === i + 1 ? "bg-white/10" : "hover:bg-white/[0.06]")}
+                className={clsx("flex h-6 items-center gap-1.5 rounded px-1.5 text-left text-xs text-zinc-300", pick === i + 1 ? "bg-white/10" : "hover:bg-white/[0.06]")}
                 data-testid="tag-offer"
               >
                 <span className="size-1.5 rounded-full" style={{ background: tagStyle(n, colorOf(n)).color }} />
                 {n}
-                {!tags.some((t) => t.name.toLowerCase() === n.toLowerCase()) && <span className="ml-auto text-[11px] text-zinc-600">new</span>}
+                {!tags.some((t) => t.name.toLowerCase() === n.toLowerCase()) && <span className="ml-auto text-xs text-zinc-600">new</span>}
               </button>
             ))}
             {text.trim() !== "" && !offered.some((n) => n.toLowerCase() === text.trim().toLowerCase()) && (
-              <div className="px-1.5 py-0.5 text-[11px] text-zinc-500">Enter adds “{text.trim()}” as a new tag.</div>
+              <div className="px-1.5 py-0.5 text-xs text-zinc-500">Enter adds “{text.trim()}” as a new tag.</div>
             )}
           </div>
         )}

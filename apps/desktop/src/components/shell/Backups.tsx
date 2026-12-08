@@ -113,15 +113,15 @@ export function Backups() {
             <div key={b.path} className="flex items-center gap-2 rounded-md bg-white/[0.03] px-2 py-1" data-testid="backup-row" title={b.path}>
               <History size={12} className="shrink-0 text-zinc-500" />
               <span className="w-36 shrink-0 text-zinc-200">{when(b.created)}</span>
-              <span className="w-28 shrink-0 text-[11px] text-zinc-500">{KIND[b.kind]}</span>
-              <span className="min-w-0 flex-1 truncate text-[11px] text-zinc-500">
+              <span className="w-28 shrink-0 text-xs text-zinc-500">{KIND[b.kind]}</span>
+              <span className="min-w-0 flex-1 truncate text-xs text-zinc-500">
                 {b.tracks != null ? plural(b.tracks, "track") : "unreadable"} · {size(b.bytes)}
               </span>
               <button
                 type="button"
                 disabled={!!busy || b.tracks == null}
                 onClick={() => void restore(b.path, when(b.created).replace(/^(Today|Yesterday)/, (m) => m.toLowerCase()), b.tracks)}
-                className="rounded px-1.5 py-0.5 text-[11px] text-sky-300 hover:bg-sky-400/15 disabled:opacity-40"
+                className="rounded px-1.5 py-0.5 text-xs text-sky-300 hover:bg-sky-400/15 disabled:opacity-40"
                 data-testid="backup-restore"
               >
                 {busy === b.path ? <Loader2 size={11} className="animate-spin" /> : "Restore"}
