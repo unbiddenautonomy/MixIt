@@ -246,7 +246,7 @@ function StudioButton({ strip }: { strip: number }) {
   );
 }
 
-function Crossfader({ length }: { length: number }) {
+export function Crossfader({ length }: { length: number }) {
   const x = useApp((s) => s.mixer.crossfader);
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center gap-2">

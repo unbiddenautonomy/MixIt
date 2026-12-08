@@ -25,7 +25,7 @@
    * on the lightest panel. Only text uses these two shades.
    */
   --color-zinc-500: #8e8e98;
-  --color-zinc-600: #82828c;
+  --color-zinc-600: #86868f;
 }
 
 /* Elements whose accent may be overridden inline recompute their ink colour. */
@@ -99,7 +99,7 @@
   --color-zinc-300: #d4d4d8;
   --color-zinc-400: #9f9fa9;
   --color-zinc-500: #8e8e98;
-  --color-zinc-600: #82828c;
+  --color-zinc-600: #86868f;
   --color-zinc-700: #3f3f46;
   --color-zinc-800: #27272a;
   --color-zinc-900: #18181b;

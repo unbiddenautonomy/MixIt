@@ -11,12 +11,12 @@ import { toast, Toaster } from "sonner";
 import { getBackend, isTauri } from "./backend";
 import { Arrange } from "./components/arrange/Arrange";
 import { AutomixDialog } from "./components/arrange/AutomixDialog";
-import { Deck } from "./components/deck/Deck";
+import { Deck, DeckStrip } from "./components/deck/Deck";
 import { WaveStack, WAVES_MIN_PX } from "./components/deck/WaveStack";
 import { refreshCare, refreshRows, refreshSessions, refreshStats, refreshTags } from "./components/library/data";
 import { Library } from "./components/library/Library";
 import { GuidePanel } from "./components/guide/GuidePanel";
-import { Mixer } from "./components/mixer/Mixer";
+import { Crossfader, Mixer } from "./components/mixer/Mixer";
 import { StudioPanel } from "./components/studio/StudioPanel";
 import { CommandPalette } from "./components/shell/CommandPalette";
 import { DialogHost } from "./components/shell/Dialogs";
@@ -224,7 +224,7 @@ export function App() {
             ) : (
               <>
                 {workspace === "mix" && <MixView />}
-                {workspace === "library" && <Library full />}
+                {workspace === "library" && <LibraryView />}
                 {workspace === "arrange" && <Arrange />}
               </>
             )}
@@ -327,15 +327,13 @@ function PartWindow({ part, theme }: { part: Part; theme: string }) {
  */
 function MixView() {
   const count = useApp((s) => s.settings?.decks ?? 2);
+  const decks = useShownDecks();
   const libraryHeight = useApp((s) => s.libraryHeight);
   // The library and the tools panel may be on other screens.
   const libraryAway = useScreens((s) => !!s.placement.library);
   const toolsAway = useScreens((s) => !!s.placement.tools);
   const full = useApp((s) => s.toolSize === "full") && !toolsAway;
-  const loaded = useApp((s) => s.decks.map((d) => (d ? 1 : 0)).join(""));
   const four = count > 2;
-  // Empty C and D lanes would only take space from the library.
-  const decks = four ? [0, 1, 2, 3].filter((d) => d < 2 || loaded[d] === "1") : [0, 1];
   // With the tools panel on the whole screen the decks and library step aside, but the
   // waveforms of what is playing always stay in view.
   if (full) {
@@ -351,7 +349,9 @@ function MixView() {
   const below = !(libraryAway && toolsAway);
   return (
     <>
-      <WaveStack decks={decks} fill={!below || libraryHeight != null} />
+      {/* With the library on another screen the waveforms grow and the tools take the row
+          under the decks, across the whole width. */}
+      <WaveStack decks={decks} fill={!below || libraryHeight != null} basis={libraryAway ? 160 : undefined} />
       <div className="flex min-h-0 shrink-0 gap-1.5">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <Deck deck={0} />
@@ -366,7 +366,7 @@ function MixView() {
       {below && (
         <>
           <Splitter />
-          <div className="flex min-h-[120px] gap-2" style={libraryHeight == null ? { flex: "3 1 240px" } : { flex: `0 1 ${libraryHeight}px` }} data-testid="library-row">
+          <div className="flex min-h-[120px] gap-2" style={libraryHeight != null ? { flex: `0 1 ${libraryHeight}px` } : libraryAway ? { flex: "1 1 196px" } : { flex: "3 1 240px" }} data-testid="library-row">
             {!libraryAway && (
               <div className="flex min-w-0 flex-1 flex-col">
                 <Library movable />
@@ -376,6 +376,47 @@ function MixView() {
           </div>
         </>
       )}
+    </>
+  );
+}
+
+/** The decks shown: A and B, and C and D once something is loaded on them. */
+function useShownDecks(): number[] {
+  const count = useApp((s) => s.settings?.decks ?? 2);
+  const loaded = useApp((s) => s.decks.map((d) => (d ? 1 : 0)).join(""));
+  return count > 2 ? [0, 1, 2, 3].filter((d) => d < 2 || loaded[d] === "1") : [0, 1];
+}
+
+/**
+ * The Library screen: the list gets the room, but what is playing stays in view. The
+ * waveforms at their smallest, then a slim strip per deck (play, cue, title, key, tempo,
+ * time left) with the crossfader between them, so choosing the next track never hides
+ * the one playing.
+ */
+function LibraryView() {
+  const decks = useShownDecks();
+  const toMix = () => useApp.getState().set({ workspace: "mix" });
+  const left = decks.filter((d) => d % 2 === 0);
+  const right = decks.filter((d) => d % 2 === 1);
+  return (
+    <>
+      <WaveStack decks={decks} small />
+      <div className="flex shrink-0 gap-1.5" data-testid="deck-strips">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {left.map((d) => (
+            <DeckStrip key={d} deck={d} onOpen={toMix} />
+          ))}
+        </div>
+        <div className="flex h-11 w-[240px] shrink-0 items-center rounded-xl border border-white/[0.06] bg-zinc-900/60 px-2">
+          <Crossfader length={168} />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {right.map((d) => (
+            <DeckStrip key={d} deck={d} onOpen={toMix} />
+          ))}
+        </div>
+      </div>
+      <Library full />
     </>
   );
 }

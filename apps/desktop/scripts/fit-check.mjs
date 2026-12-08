@@ -30,12 +30,12 @@ const PORT = 4181;
  * tracks the library shows there in Easy and Pro. 1280x560 is the smallest window.
  */
 const SIZES = [
-  { w: 1280, h: 640, easy: 6, pro: 5, note: "1080p Windows laptop at 150 %" },
-  { w: 1366, h: 688, easy: 7, pro: 6, note: "1366x768 Windows laptop" },
-  { w: 1536, h: 784, easy: 9, pro: 8, note: "1080p Windows laptop at 125 %" },
-  { w: 1440, h: 777, easy: 9, pro: 8, note: "13-inch MacBook Air" },
-  { w: 1512, h: 850, easy: 11, pro: 10, note: "14-inch MacBook Pro" },
-  { w: 1280, h: 560, easy: 3, pro: 2, note: "the smallest window" },
+  { w: 1280, h: 640, easy: 6, pro: 5, library: 11, note: "1080p Windows laptop at 150 %" },
+  { w: 1366, h: 688, easy: 7, pro: 6, library: 13, note: "1366x768 Windows laptop" },
+  { w: 1536, h: 784, easy: 9, pro: 8, library: 16, note: "1080p Windows laptop at 125 %" },
+  { w: 1440, h: 777, easy: 9, pro: 8, library: 16, note: "13-inch MacBook Air" },
+  { w: 1512, h: 850, easy: 11, pro: 10, library: 18, note: "14-inch MacBook Pro" },
+  { w: 1280, h: 560, easy: 3, pro: 2, library: 9, note: "the smallest window" },
 ];
 
 /**
@@ -44,7 +44,11 @@ const SIZES = [
  */
 const SCENES = [
   ...["pads", "steps", "effects", "inputs", "recording"].map((tab) => ({ name: `tools: ${tab}`, run: `window.mixit.useApp.getState().set({ toolTab: "${tab}", toolSize: "docked" })` })),
-  { name: "tools: full", run: `window.mixit.useApp.getState().set({ toolTab: "pads", toolSize: "full" })`, rows: 0 },
+  { name: "tools: full", run: `window.mixit.useApp.getState().set({ toolTab: "pads", toolSize: "full" })`, rows: () => 0 },
+  // Two screens: the library on the other one, the tools across the laptop under the decks.
+  { name: "library on another screen", run: `window.mixit.useApp.getState().set({ toolTab: "pads", toolSize: "closed" }); window.mixit.useScreens.setState({ placement: { library: "Monitor" } })`, rows: () => 0, back: `window.mixit.useScreens.setState({ placement: {} })`, expect: `document.querySelector("[data-testid=tool-panel]")?.dataset.size === "wide" || "the tools are not open across the laptop"` },
+  // The Library screen keeps the waveforms and a strip per deck above the list.
+  { name: "Library screen", run: `window.mixit.useApp.getState().set({ toolSize: "closed", workspace: "library" })`, rows: (size) => size.library, back: `window.mixit.useApp.getState().set({ workspace: "mix" })` },
   { name: "looping and playing", run: `(async () => { const b = window.mixit.backend(); window.mixit.useApp.getState().set({ toolSize: "closed" }); await b.action("deck.A.loop.auto", { type: "press" }); await b.action("deck.A.loop.auto", { type: "release" }); await b.action("deck.B.play", { type: "press" }); await b.action("deck.B.play", { type: "release" }); })()` },
   { name: "empty decks", run: `(async () => { const b = window.mixit.backend(); for (const d of ["A", "B"]) { await b.action("deck." + d + ".eject", { type: "press" }); await b.action("deck." + d + ".eject", { type: "release" }); } window.mixit.useApp.setState((s) => ({ decks: s.decks.map(() => null) })); })()` },
 ];
@@ -250,9 +254,15 @@ try {
         const g = await page.evaluate(fit);
         if (g.tall > 0) problems.push(`${scene.name}: the screen is ${g.tall} px taller than the window`);
         if (g.wide > 0) problems.push(`${scene.name}: the screen is ${g.wide} px wider than the window`);
-        if (g.rows < (scene.rows ?? size[mode])) problems.push(`${scene.name}: ${g.rows} tracks in view, the plan promises ${scene.rows ?? size[mode]}`);
+        const promised = scene.rows ? scene.rows(size) : size[mode];
+        if (g.rows < promised) problems.push(`${scene.name}: ${g.rows} tracks in view, the plan promises ${promised}`);
         for (const p of await page.evaluate(sticksOut)) problems.push(`${scene.name}: ${p}`);
         for (const p of await page.evaluate(readability)) problems.push(`${scene.name}: ${p}`);
+        if (scene.expect) {
+          const ok = await page.evaluate((js) => eval(js), scene.expect);
+          if (ok !== true) problems.push(`${scene.name}: ${ok}`);
+        }
+        if (scene.back) await page.evaluate((js) => eval(js), scene.back);
       }
       if (problems.length === 0) console.log(`  ok   ${label}: ${f.rows} tracks in view`);
       report(label, problems);

@@ -161,15 +161,16 @@ export const WAVES_MIN_PX = 96;
 
 /**
  * The waveforms grow with the window. Sharing (the default under the decks) they take a
- * quarter of the spare height, up to 200 px; with `fill` they take all of it.
+ * quarter of the spare height, up to 200 px; with `fill` they take all of it, and `small`
+ * keeps them at their smallest (the Library screen, where the list gets the room).
  */
-export function WaveStack({ decks, fill = false }: { decks: number[]; fill?: boolean }) {
+export function WaveStack({ decks, fill = false, small = false, basis = 104 }: { decks: number[]; fill?: boolean; small?: boolean; basis?: number }) {
   const [zoom, setZoom] = useState(3);
   const seconds = ZOOMS[zoom];
   return (
     <div
       className="screen relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/[0.06] bg-zinc-950"
-      style={{ flex: "1 1 104px", minHeight: WAVES_MIN_PX, maxHeight: fill ? undefined : 200 }}
+      style={small ? { flex: `0 0 ${WAVES_MIN_PX}px` } : { flex: `1 1 ${basis}px`, minHeight: WAVES_MIN_PX, maxHeight: fill ? undefined : 200 }}
       data-waves
     >
       {decks.map((d, i) => (

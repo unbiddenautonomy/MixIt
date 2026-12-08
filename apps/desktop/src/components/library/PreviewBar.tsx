@@ -250,7 +250,7 @@ export function PreviewButton({ row, className }: { row: import("../../backend/t
         togglePreview(row);
       }}
       className={clsx(
-        "flex size-5 shrink-0 items-center justify-center rounded-full transition-opacity",
+        "flex size-6 shrink-0 items-center justify-center rounded-full transition-opacity",
         on ? "bg-[var(--accent)] text-zinc-950 opacity-100" : current ? "bg-zinc-700 text-zinc-100 opacity-100" : "bg-white/10 text-zinc-200 opacity-0 hover:bg-white/20 group-hover:opacity-100 focus-visible:opacity-100",
         className,
       )}

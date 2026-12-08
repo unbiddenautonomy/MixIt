@@ -53,7 +53,7 @@ export function Sidebar() {
   const children = (id: number) => playlists.filter((p) => p.parent === id);
 
   return (
-    <nav className="flex w-52 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-white/[0.06] p-2 text-[13px] [&>*]:shrink-0">
+    <nav className="flex w-52 shrink-0 flex-col gap-0.5 overflow-y-auto min-[1800px]:w-60 border-r border-white/[0.06] p-2 text-[13px] [&>*]:shrink-0">
       <Item icon={<LibIcon size={14} />} label="Collection" count={stats?.tracks} active={same(source, { type: "all" })} onClick={() => select({ type: "all" })} />
       <Item icon={<Sparkles size={14} />} label="Suggestions" active={same(source, { type: "suggest" })} onClick={() => select({ type: "suggest" })} hint="Tracks that mix well after the one playing" />
       <Item icon={<History size={14} />} label="History" hint="What you played this session" active={same(source, { type: "history" })} onClick={() => select({ type: "history" })} />

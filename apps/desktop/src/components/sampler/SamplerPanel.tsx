@@ -354,8 +354,9 @@ function PadEditor() {
 function Pads() {
   const count = useApp((s) => s.pads.length);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-      <div className="grid grid-cols-4 gap-1.5">
+    <div className="@container flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+      {/* Two rows of four beside the library; one row of eight across a wide panel. */}
+      <div className="grid grid-cols-4 gap-1.5 @min-[720px]:grid-cols-8">
         {Array.from({ length: count }, (_, i) => (
           <PadButton key={i} pad={i} />
         ))}

@@ -65,7 +65,7 @@ function OneTrack({ placeholder }: { placeholder: boolean }) {
   };
 
   return (
-    <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto border-l border-white/[0.06] p-3 text-xs">
+    <aside className="flex w-72 shrink-0 flex-col min-[1800px]:w-[380px] gap-3 overflow-y-auto border-l border-white/[0.06] p-3 text-xs">
       <div className="flex items-start gap-2.5">
         <Cover trackId={t.id} has={t.hasArt} title={t.title} artist={t.artist} size={56} />
         <div className="min-w-0 flex-1">

@@ -10,6 +10,7 @@
 //
 // The rules here are plain functions of the screen list, so tests can check them with
 // made-up screens; `useScreens` and the functions after it apply them to real windows.
+import { toast } from "sonner";
 import { create } from "zustand";
 import { backend } from "../backend";
 import { useApp } from "../store/app";
@@ -71,7 +72,63 @@ export function layoutFor(saved: Record<string, Placement>, screens: Screen[], m
   return reconcile(saved[setupKey(screens)] ?? {}, screens, main).keep;
 }
 
+/**
+ * The screen to offer the library to when a set of screens is connected: the biggest one
+ * the main window is not on, unless this set of screens has a layout already (the person
+ * placed parts for it) or was asked about before. Null when there is nothing to ask.
+ */
+export function secondScreenOffer(saved: Record<string, Placement>, asked: string[], screens: Screen[], main: string | null): Screen | null {
+  if (screens.length < 2) return null;
+  const key = setupKey(screens);
+  if (key in saved || asked.includes(key)) return null;
+  const others = screens.filter((s) => s.name !== main);
+  return others.reduce<Screen | null>((best, s) => (!best || s.width * s.height > best.width * best.height ? s : best), null);
+}
+
 const LAYOUTS = "mixit.screens";
+const ASKED = "mixit.screens.asked";
+
+export function loadAsked(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(ASKED) ?? "[]") as unknown;
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function markAsked(screens: Screen[]) {
+  try {
+    const key = setupKey(screens);
+    const all = loadAsked();
+    if (!all.includes(key)) localStorage.setItem(ASKED, JSON.stringify([...all, key].slice(-50)));
+  } catch {
+    /* asked again next time */
+  }
+}
+
+/**
+ * Asks once whether the library should go to a newly connected screen. The laptop keeps the
+ * decks, mixer and tools, which are played; the library, which is browsed, gets the big
+ * screen. Asking guards the case where the screen is a projector the audience sees.
+ */
+function offerSecondScreen(screens: Screen[], screen: Screen) {
+  const label = screenLabel(screens, screen);
+  toast(`Show the library on ${label}?`, {
+    id: "second-screen",
+    description: "The laptop keeps the decks, the mixer and the tools. Say no if that screen is one the audience sees. MixIt remembers your answer for these screens.",
+    duration: Infinity,
+    action: {
+      label: "Move the library",
+      onClick: () => {
+        markAsked(screens);
+        void movePart("library", screen);
+      },
+    },
+    cancel: { label: "Keep it here", onClick: () => markAsked(screens) },
+    onDismiss: () => markAsked(screens),
+  });
+}
 
 export function loadLayouts(): Record<string, Placement> {
   try {
@@ -199,6 +256,9 @@ export async function refreshScreens(first = false) {
   // saved for these screens is left alone and comes back when it is turned off.
   const want = newLayoutOn() ? {} : { ...keep, ...layoutFor(loadLayouts(), screens, main) };
   useScreens.setState({ placement: want });
+  const offer = newLayoutOn() ? null : secondScreenOffer(loadLayouts(), loadAsked(), screens, main);
+  if (offer) offerSecondScreen(screens, offer);
+  else toast.dismiss("second-screen");
   for (const p of PARTS) {
     const on = want[p];
     const sc = on ? screens.find((x) => x.name === on) : null;

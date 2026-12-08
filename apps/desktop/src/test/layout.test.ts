@@ -92,6 +92,10 @@ describe("layout presets", () => {
     expect(l.windows.map((w) => w.screen?.name)).toEqual([laptopScreen.name, dell.name]);
     expect(where(l, "mixer")).toEqual(["main/mix"]);
     expect(where(l, "library")).toEqual(["w2/library"]);
+    // The tools you play stay with the decks; track details go with the library.
+    for (const u of ["tool.pads", "tool.steps", "tool.effects", "tool.mic", "tool.record"] as UnitId[]) expect(where(l, u), u).toEqual(["main/mix"]);
+    expect(where(l, "details")).toEqual(["w2/library"]);
+    expect(where(presetFor(two, { kind: "prepare" }), "tool.pads")).toEqual(["w2/library"]);
     const picked = presetFor(two, { performance: refOf(two.screens, dell) });
     expect(picked.windows.map((w) => w.screen?.name)).toEqual([dell.name, laptopScreen.name]);
   });
@@ -246,8 +250,8 @@ describe("layout operations", () => {
     const l = ok(send(presetFor(two), two, "arrange", "w2", "arrange"), two);
     expect(where(l, "arrange")).toEqual(["w2/arrange"]);
     // Within one window a unit can sit on several pages; moving it to another page there keeps the rest.
-    const m = ok(send(presetFor(two), two, "tool.mic", "w2", "arrange"), two);
-    expect(where(m, "tool.mic")).toEqual(["w2/library", "w2/arrange"]);
+    const m = ok(send(presetFor(two), two, "details", "w2", "arrange"), two);
+    expect(where(m, "details")).toEqual(["w2/library", "w2/arrange"]);
   });
 
   it("follows a window the person drags to another screen", () => {

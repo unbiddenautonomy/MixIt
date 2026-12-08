@@ -105,14 +105,16 @@ export function ToolPanel({ detached = false, wide = false }: { detached?: boole
   const tab = useApp((s) => s.toolTab);
   const stored = useApp((s) => s.toolSize);
   const size = detached ? "full" : stored;
-  if (size === "closed") return <ToolRail />;
+  // Beside nothing (the library on another screen) the panel stays open: there is no
+  // list for it to make room for.
+  if (size === "closed" && !wide) return <ToolRail />;
   const full = size === "full" || wide;
   const fullKey = findAction("app.tools_full")?.shortcut;
   return (
     <section
       aria-label="Tools"
       data-testid="tool-panel"
-      data-size={size}
+      data-size={size === "closed" ? "wide" : size}
       className={clsx("flex min-h-0 flex-col gap-2 rounded-xl border border-white/[0.06] bg-zinc-900/60 p-2", full ? "min-w-0 flex-1" : "w-[320px] shrink-0")}
     >
       <div className="flex items-center gap-0.5" role="tablist" aria-label="Tools">
@@ -132,7 +134,7 @@ export function ToolPanel({ detached = false, wide = false }: { detached?: boole
             <Maximize2 size={13} />
           </SizeButton>
         )}
-        {!detached && (
+        {!detached && !wide && (
           <SizeButton label="Tuck away (keep just the buttons)" onClick={() => setTools({ toolSize: "closed" })}>
             <PanelRightClose size={14} />
           </SizeButton>
