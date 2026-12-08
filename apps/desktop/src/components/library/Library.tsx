@@ -96,7 +96,7 @@ function Toolbar({ movable }: { movable: boolean }) {
   const job = Object.values(jobs).find((j) => !j.finished && j.kind !== "render" && j.kind !== "update");
 
   return (
-    <div className="flex h-11 shrink-0 items-center gap-2 border-b border-white/[0.06] px-3">
+    <div className="flex h-9 shrink-0 items-center gap-2 border-b border-white/[0.06] px-3">
       <div className="min-w-0">
         <div className="truncate text-[13px] font-semibold text-zinc-100">{title}</div>
       </div>

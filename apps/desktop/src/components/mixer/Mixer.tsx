@@ -28,24 +28,38 @@ export function channelOrder(count: number): number[] {
   return count > 2 ? [2, 0, 1, 3] : [0, 1];
 }
 
+// The mixer is three lines, the same height on every laptop so the library below keeps its
+// room: each deck's EQ as a block of four knobs with the volume faders and the master and
+// headphone levels between them; the crossfader with a headphone cue at each end; and
+// Mix it. Pro adds one line above: gain, cue mix, the studio buttons and the options.
+// With four decks the channels are narrower and each cue sits above its fader.
+
+/** Heights of the mixer's lines, shared with the deck so the two line up. */
+export const MIXER_TOP_PX = 116;
+
 export function Mixer({ count }: { count: number }) {
   const pro = usePro();
   const order = channelOrder(count);
+  const four = count > 2;
+  const half = order.length / 2;
   const autodj = useAutoDj((s) => s.phase !== "off");
   return (
-    <section className="flex shrink-0 flex-col gap-2 rounded-2xl border border-white/[0.06] bg-zinc-900/60 p-3">
-      <div className="flex items-stretch gap-1">
-        <MicStrip compact={count > 2} />
-        {order.map((d) => (
-          <Channel key={d} deck={d} pro={pro} compact={count > 2} />
+    <section className="flex shrink-0 flex-col gap-1.5 rounded-xl border border-white/[0.06] bg-zinc-900/60 p-2" data-testid="mixer">
+      {pro && <ProLine order={order} />}
+      <div className="flex items-stretch gap-1" style={{ height: MIXER_TOP_PX }}>
+        <MicStrip compact={four} />
+        {order.slice(0, half).map((d) => (
+          <Channel key={d} deck={d} pro={pro} four={four} faderSide="right" />
         ))}
-        <MasterSection pro={pro} />
+        <MasterColumn />
+        {order.slice(half).map((d) => (
+          <Channel key={d} deck={d} pro={pro} four={four} faderSide="left" />
+        ))}
       </div>
-      <div className="flex items-center gap-1">
-        <div className="min-w-0 flex-1">
-          <Crossfader />
-        </div>
-        {pro && <MixerOptions count={count} />}
+      <div className="flex h-9 items-center gap-2">
+        {!four && <CueButton deck={0} wide />}
+        <Crossfader length={four ? 260 : 176} />
+        {!four && <CueButton deck={1} wide />}
       </div>
       {autodj ? <AutoDjStrip /> : <MixIt count={count} />}
     </section>
@@ -57,121 +71,154 @@ const db = (v: number) => (Math.abs(v) < 0.05 ? "0 dB" : `${v > 0 ? "+" : "−"}
 const eqReadout = (v: number) => (v <= -25.9 ? "Off" : db(v));
 const filterReadout = (v: number) => (Math.abs(v) < 0.005 ? "Off" : `${v < 0 ? "Cut highs" : "Cut lows"} ${Math.round(Math.abs(v) * 100)}%`);
 
-function Channel({ deck, pro, compact }: { deck: number; pro: boolean; compact: boolean }) {
+const BAND_KILL: Record<"high" | "mid" | "low", 0 | 1 | 2> = { high: 2, mid: 1, low: 0 };
+
+/** One channel: its EQ block and its volume fader, the fader on the side nearer the middle. */
+function Channel({ deck, pro, four, faderSide }: { deck: number; pro: boolean; four: boolean; faderSide: "left" | "right" }) {
+  const L = String.fromCharCode(65 + deck);
+  const color = DECK_COLORS[deck];
+  return (
+    <div style={{ ["--accent" as string]: color }} className={clsx("flex items-stretch gap-1", faderSide === "left" && "flex-row-reverse")} data-testid={`channel-${L}`}>
+      <EqBlock deck={deck} pro={pro} four={four} />
+      <FaderStrip deck={deck} four={four} />
+    </div>
+  );
+}
+
+/** High and Mid above Low and Filter. In Pro a click on a band's name removes that band. */
+function EqBlock({ deck, pro, four }: { deck: number; pro: boolean; four: boolean }) {
   const L = String.fromCharCode(65 + deck);
   const ch = useApp((s) => s.mixer.channels[deck]);
   const color = DECK_COLORS[deck];
-  const size = compact ? 26 : 32;
-  const band = (key: "high" | "mid" | "low", label: string, kill: 0 | 1 | 2) => (
-    <div className="relative">
-      <Ctl id={`mixer.${L}.eq.${key}`} side="left">
-        <Knob value={ch[key]} min={-26} max={6} def={0} bipolar size={size} color={color} killed={ch.kills[kill]} onChange={(v) => setValue(`mixer.${L}.eq.${key}`, v)} label={label} readout={eqReadout} />
-      </Ctl>
-      {pro && (
-        <Ctl id={`mixer.${L}.eq.kill.${key}`} label={`Kill ${label.toLowerCase()}`} explain={`Removes the ${label.toLowerCase()} completely while on.`} className="absolute -left-1 top-0">
-          <button
-            type="button"
-            onClick={() => setOn(`mixer.${L}.eq.kill.${key}`, !ch.kills[kill])}
-            className={clsx("size-2.5 rounded-full border", ch.kills[kill] ? "border-red-300 bg-red-500" : "border-white/20 bg-black/40 hover:border-white/50")}
-            aria-label={`Kill ${label}`}
-          />
+  const size = four ? 28 : 34;
+  const band = (key: "high" | "mid" | "low", label: string) => {
+    const killed = ch.kills[BAND_KILL[key]];
+    return (
+      <div className="flex flex-col items-center gap-[3px]">
+        <Ctl id={`mixer.${L}.eq.${key}`} side="left">
+          <Knob value={ch[key]} min={-26} max={6} def={0} bipolar size={size} color={color} killed={killed} onChange={(v) => setValue(`mixer.${L}.eq.${key}`, v)} label={label} readout={eqReadout} hideLabel />
         </Ctl>
-      )}
-    </div>
-  );
-  // The EQ sits in one column beside the fader, as on a hardware mixer, so the channel
-  // is short and the deck row beside it can be too. The fader runs the column's height.
-  const knobs = pro ? 5 : 4;
-  const unit = size + 17; // knob, gap and its 11 px label
-  const faderLen = knobs * unit + (knobs - 1) * 4 - 28 - 4 - 4 - 15;
-  return (
-    <div style={{ ["--accent" as string]: color }} className={clsx("flex flex-col gap-1.5 rounded-xl bg-black/20 px-1.5 py-1.5", compact ? "w-[92px]" : "w-[108px]")} data-testid={`channel-${L}`}>
-      <div className="flex h-6 w-full items-center justify-between px-0.5">
-        <span className="text-[13px] font-black" style={{ color }}>
-          {L}
-        </span>
-        {pro && <StudioButton strip={deck} />}
-      </div>
-      <div className="flex items-start justify-between gap-1">
-        <div className="flex flex-col items-center gap-1">
-          {pro && (
-            <Ctl id={`mixer.${L}.trim`} side="left">
-              <Knob value={ch.trim} min={-12} max={12} def={0} bipolar size={size} color="var(--color-zinc-400)" onChange={(v) => setValue(`mixer.${L}.trim`, v)} label="Gain" readout={db} />
-            </Ctl>
-          )}
-          {band("high", "High", 2)}
-          {band("mid", "Mid", 1)}
-          {band("low", "Low", 0)}
-          <Ctl id={`mixer.${L}.filter`} side="left">
-            <Knob value={ch.filter} min={-1} max={1} def={0} bipolar size={size} color="#e879f9" onChange={(v) => setValue(`mixer.${L}.filter`, v)} label="Filter" readout={filterReadout} />
-          </Ctl>
-        </div>
-        <div className="flex flex-col items-center gap-1">
-          <Ctl id={`mixer.${L}.cue`} side="top">
+        {pro ? (
+          <Ctl id={`mixer.${L}.eq.kill.${key}`} label={`Remove the ${label.toLowerCase()}`} explain={`Click the name to remove the ${label.toLowerCase()} completely, and again to bring them back.`}>
             <button
               type="button"
-              onClick={() => setOn(`mixer.${L}.cue`, !ch.cue)}
-              className={clsx("flex h-7 w-11 items-center justify-center gap-1 rounded-md border text-[11px] font-medium transition-colors", ch.cue ? "border-transparent bg-amber-400 text-zinc-950" : "border-white/10 text-zinc-400 hover:text-zinc-100")}
-              aria-label="Headphone cue"
-              aria-pressed={ch.cue}
+              onClick={() => setOn(`mixer.${L}.eq.kill.${key}`, !killed)}
+              className={clsx("-my-1.5 h-6 rounded px-1 text-xs font-medium uppercase leading-none tracking-wide", killed ? "text-red-300 line-through" : "text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100")}
+              aria-label={`Kill ${label}`}
+              aria-pressed={killed}
             >
-              <Headphones size={12} />
-              {!pro && <span>Cue</span>}
+              {label}
             </button>
           </Ctl>
-          <div className="flex items-start gap-1">
-            <Meter read={(t) => t.decks[deck]?.peak ?? [0, 0]} height={faderLen} width={4} />
-            <Ctl id={`mixer.${L}.fader`} side="right">
-              <Fader value={ch.fader} min={0} max={1} def={1} length={faderLen} color={color} onChange={(v) => setValue(`mixer.${L}.fader`, v)} label="Volume" />
-            </Ctl>
-          </div>
-        </div>
+        ) : (
+          <span className="text-xs font-medium uppercase leading-none tracking-wide text-zinc-400">{label}</span>
+        )}
+      </div>
+    );
+  };
+  return (
+    <div className={clsx("grid grid-cols-2 grid-rows-2 place-items-center rounded-lg bg-black/20 py-1", four ? "w-[84px]" : "w-[100px]")}>
+      {band("high", "High")}
+      {band("mid", "Mid")}
+      {band("low", "Low")}
+      <div className="flex flex-col items-center gap-[3px]">
+        <Ctl id={`mixer.${L}.filter`} side="left">
+          <Knob value={ch.filter} min={-1} max={1} def={0} bipolar size={size} color="#e879f9" onChange={(v) => setValue(`mixer.${L}.filter`, v)} label="Filter" readout={filterReadout} hideLabel />
+        </Ctl>
+        <span className="text-xs font-medium uppercase leading-none tracking-wide text-zinc-400">Filter</span>
       </div>
     </div>
   );
 }
 
-function MasterSection({ pro }: { pro: boolean }) {
+/** The channel's level meter beside its volume fader. With four decks its cue sits on top. */
+function FaderStrip({ deck, four }: { deck: number; four: boolean }) {
+  const L = String.fromCharCode(65 + deck);
+  const fader = useApp((s) => s.mixer.channels[deck].fader);
+  const color = DECK_COLORS[deck];
+  const len = MIXER_TOP_PX - 8 - (four ? 30 : 0);
+  return (
+    <div className="flex w-11 shrink-0 flex-col items-center justify-end gap-1.5 rounded-lg bg-black/20 py-1">
+      {four && <CueButton deck={deck} />}
+      <div className="flex items-center gap-1">
+        <Meter read={(t) => t.decks[deck]?.peak ?? [0, 0]} height={len - 16} width={3} />
+        <Ctl id={`mixer.${L}.fader`} side="right">
+          <Fader value={fader} min={0} max={1} def={1} length={len} color={color} onChange={(v) => setValue(`mixer.${L}.fader`, v)} label="Volume" hideLabel />
+        </Ctl>
+      </div>
+    </div>
+  );
+}
+
+/** A channel's headphone cue: hear it in your headphones without the audience hearing it. */
+function CueButton({ deck, wide = false }: { deck: number; wide?: boolean }) {
+  const L = String.fromCharCode(65 + deck);
+  const on = useApp((s) => s.mixer.channels[deck].cue);
+  return (
+    <Ctl id={`mixer.${L}.cue`} side="top">
+      <button
+        type="button"
+        onClick={() => setOn(`mixer.${L}.cue`, !on)}
+        className={clsx(
+          "flex shrink-0 items-center justify-center gap-1.5 rounded-lg border font-medium transition-colors",
+          wide ? "h-8 w-[60px] text-[13px]" : "h-6 w-9 text-xs",
+          on ? "border-transparent bg-amber-400 text-zinc-950" : "border-white/10 text-zinc-300 hover:bg-white/[0.06] hover:text-zinc-50",
+        )}
+        aria-label={`Headphone cue ${L}`}
+        aria-pressed={on}
+      >
+        <Headphones size={wide ? 14 : 12} />
+        {wide && <span>Cue</span>}
+      </button>
+    </Ctl>
+  );
+}
+
+/** The level of the whole mix and of the headphones, between the channels. */
+function MasterColumn() {
   const master = useApp((s) => s.mixer.master);
   const phones = useApp((s) => s.mixer.headphones);
-  const cueMix = useApp((s) => s.mixer.cueMix);
-  const lufs = useTelemetry((s) => Math.round(s.t.master.shortTermLufs));
-  const gr = useTelemetry((s) => Math.round(s.t.master.limiterGrDb * 10) / 10);
-  const clipped = useTelemetry((s) => s.t.master.clipped);
   return (
-    <div className="ml-1 flex w-[70px] flex-col items-center gap-1.5 rounded-xl border border-white/[0.05] bg-black/30 px-1 py-1.5">
-      <div className="flex items-center gap-1">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Master</div>
-        {pro && <StudioButton strip={MASTER_STRIP} />}
-      </div>
+    <div className="flex w-16 shrink-0 flex-col items-center justify-between rounded-lg border border-white/[0.05] bg-black/30 py-1.5">
       <Ctl id="mixer.master" side="right">
-        <Knob value={master} min={-40} max={6} def={0} size={30} color="var(--color-zinc-100)" onChange={(v) => setValue("mixer.master", v)} label="Level" readout={db} />
+        <Knob value={master} min={-40} max={6} def={0} size={34} color="var(--color-zinc-100)" onChange={(v) => setValue("mixer.master", v)} label="Master" readout={db} />
       </Ctl>
-      <div className="flex items-end gap-1">
-        <Meter read={(t) => t.master.peak} height={pro ? 70 : 96} width={5} />
-      </div>
-{pro ? (
-              <Ctl label="Loudness" explain="How loud the whole mix is right now (in LUFS). Clubs and streaming sit around −14 to −8; louder only squashes the sound. The orange number is how much MixIt is turning it down to stop distortion.">
-        <div className="text-center font-mono leading-tight">
-          <div className={clsx("text-[11px]", lufs > -6 ? "text-orange-400" : "text-zinc-200")}>{lufs <= -69 ? "–" : lufs}</div>
-          <div className="text-[11px] text-zinc-500">LUFS</div>
-          {gr < -0.3 && <div className={clsx("text-[11px]", gr < -4 ? "text-red-400" : "text-orange-400")}>{gr} GR</div>}
-          {clipped && <div className="text-[11px] font-bold text-red-500">CLIP</div>}
-        </div>
+      <Ctl id="mixer.headphones" side="right">
+        <Knob value={phones} min={-40} max={6} def={-6} size={34} color="#fbbf24" onChange={(v) => setValue("mixer.headphones", v)} label="Phones" readout={db} />
       </Ctl>
-      ) : (
-        clipped && <div className="text-center font-mono text-[11px] font-bold text-red-500">CLIP</div>
-      )}
-      <div className="mt-auto flex flex-col items-center gap-1 border-t border-white/[0.06] pt-1.5">
-        <Ctl id="mixer.headphones" side="right">
-          <Knob value={phones} min={-40} max={6} def={-6} size={26} color="#fbbf24" onChange={(v) => setValue("mixer.headphones", v)} label="Phones" readout={db} />
+    </div>
+  );
+}
+
+/** Pro's line above the channels: each deck's gain and studio, the cue mix, the master's studio and the options. */
+function ProLine({ order }: { order: number[] }) {
+  const channels = useApp((s) => s.mixer.channels);
+  const cueMix = useApp((s) => s.mixer.cueMix);
+  const half = order.length / 2;
+  const gain = (d: number, mirror: boolean) => {
+    const L = String.fromCharCode(65 + d);
+    return (
+      <div key={d} style={{ ["--accent" as string]: DECK_COLORS[d] }} className={clsx("flex items-center gap-1", mirror && "flex-row-reverse")}>
+        <Ctl id={`mixer.${L}.trim`} side="top">
+          <Knob value={channels[d].trim} min={-12} max={12} def={0} bipolar size={24} color="var(--color-zinc-400)" onChange={(v) => setValue(`mixer.${L}.trim`, v)} label={`Gain ${L}`} readout={db} hideLabel />
         </Ctl>
-        {pro && (
-          <Ctl id="mixer.cue_mix" side="right">
-            <Knob value={cueMix} min={0} max={1} def={0.5} size={26} color="#fbbf24" onChange={(v) => setValue("mixer.cue_mix", v)} label="Cue/Mst" />
-          </Ctl>
-        )}
+        <span className="text-xs font-medium uppercase leading-none tracking-wide text-zinc-400">Gain</span>
+        <StudioButton strip={d} />
       </div>
+    );
+  };
+  return (
+    <div className="flex h-7 items-center gap-2">
+      {order.slice(0, half).map((d) => gain(d, false))}
+      <div className="mx-auto flex items-center gap-1">
+        <Ctl id="mixer.cue_mix" side="top">
+          <Knob value={cueMix} min={0} max={1} def={0.5} size={24} color="#fbbf24" onChange={(v) => setValue("mixer.cue_mix", v)} label="Cue mix" hideLabel />
+        </Ctl>
+        <span className="text-xs font-medium uppercase leading-none tracking-wide text-zinc-400">Cue mix</span>
+        <StudioButton strip={MASTER_STRIP} />
+        <MixerOptions count={order.length} />
+      </div>
+      {order.slice(half).map((d) => gain(d, true))}
     </div>
   );
 }
@@ -188,28 +235,28 @@ function StudioButton({ strip }: { strip: number }) {
       <button
         type="button"
         onClick={() => openStudio(open ? null : strip)}
-        className={clsx("relative flex h-5 w-6 items-center justify-center rounded-md border transition-colors", open ? "border-transparent bg-[var(--accent,#e4e4e7)] text-zinc-950" : "border-white/10 text-zinc-400 hover:text-zinc-100")}
-        aria-label="Studio"
+        className={clsx("relative flex size-6 items-center justify-center rounded-md border transition-colors", open ? "border-transparent bg-[var(--accent,#e4e4e7)] text-zinc-950" : "border-white/10 text-zinc-400 hover:text-zinc-100")}
+        aria-label={strip === MASTER_STRIP ? "Studio for the whole mix" : `Studio ${String.fromCharCode(65 + strip)}`}
         aria-pressed={open}
       >
-        <SlidersVertical size={11} />
+        <SlidersVertical size={12} />
         {busy && !open && <span className="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-[var(--accent,#e4e4e7)]" />}
       </button>
     </Ctl>
   );
 }
 
-function Crossfader() {
+function Crossfader({ length }: { length: number }) {
   const x = useApp((s) => s.mixer.crossfader);
   return (
-    <div className="flex items-center gap-2 px-1">
-      <span className="text-[11px] font-black" style={{ color: DECK_COLORS[0] }}>
+    <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
+      <span className="text-[13px] font-black" style={{ color: DECK_COLORS[0] }}>
         A
       </span>
-      <Ctl id="mixer.crossfader" className="flex-1">
-        <Fader value={x} min={-1} max={1} def={0} orientation="horizontal" length={200} color="var(--color-zinc-100)" onChange={(v) => setValue("mixer.crossfader", v)} label="Crossfader" className="w-full" />
+      <Ctl id="mixer.crossfader">
+        <Fader value={x} min={-1} max={1} def={0} orientation="horizontal" length={length} color="var(--color-zinc-100)" onChange={(v) => setValue("mixer.crossfader", v)} label="Crossfader" hideLabel />
       </Ctl>
-      <span className="text-[11px] font-black" style={{ color: DECK_COLORS[1] }}>
+      <span className="text-[13px] font-black" style={{ color: DECK_COLORS[1] }}>
         B
       </span>
     </div>
@@ -241,10 +288,10 @@ function MixIt({ count }: { count: number }) {
 
   if (running) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-2 py-1.5" style={{ ["--accent" as string]: DECK_COLORS[running.to] }}>
-        <Sparkles size={14} className="text-[var(--accent-ink)]" />
+      <div className="flex h-9 items-center gap-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-2" style={{ ["--accent" as string]: DECK_COLORS[running.to] }}>
+        <Sparkles size={14} className="shrink-0 text-[var(--accent-ink)]" />
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-medium text-zinc-100">
+          <div className="truncate text-xs font-medium text-zinc-100">
             {transitions.find((t) => t.id === running.kind)?.name ?? running.kind}: {L(running.from)} → {L(running.to)}
             <WaitBars deck={running.from} startBeat={running.startBeat} />
           </div>
@@ -253,17 +300,17 @@ function MixIt({ count }: { count: number }) {
           </div>
         </div>
         <Btn size="sm" tone="ghost" onClick={cancelTransition} aria-label="Stop transition">
-          <Square size={11} />
+          <Square size={12} />
         </Btn>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex h-9 items-center gap-1.5">
       <Ctl label="Transition" explain={smart ? SMART_EXPLAIN : info?.explain} className="min-w-0 flex-1">
-        <select value={kind} onChange={(e) => setKind(e.target.value as TransitionId | "smart")} className="h-7 w-full min-w-0 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none" data-testid="mix-kind">
-          <option value="smart">Smart</option>
+        <select value={kind} onChange={(e) => setKind(e.target.value as TransitionId | "smart")} className="h-8 w-full min-w-0 rounded-lg border border-white/10 bg-zinc-900 px-2 text-[13px] text-zinc-200 outline-none" data-testid="mix-kind">
+          <option value="smart">Smart mix</option>
           {transitions.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
@@ -272,7 +319,7 @@ function MixIt({ count }: { count: number }) {
         </select>
       </Ctl>
       {kind !== "cut" && !smart && (
-        <select value={len} onChange={(e) => setBeats(Number(e.target.value))} className="h-7 w-12 rounded-md border border-white/10 bg-zinc-900 px-0.5 font-mono text-[11px] text-zinc-300 outline-none" title="Length in beats">
+        <select value={len} onChange={(e) => setBeats(Number(e.target.value))} className="h-8 w-14 rounded-lg border border-white/10 bg-zinc-900 px-1 font-mono text-[13px] text-zinc-300 outline-none" title="Length in beats">
           {[4, 8, 16, 32, 64].map((b) => (
             <option key={b} value={b}>
               {b}
@@ -282,7 +329,7 @@ function MixIt({ count }: { count: number }) {
       )}
       <Ctl id="app.hear_mix" label="Hear it first" explain="Plays this mix in your headphones before you do it: a few bars before the transition, the transition just as Mix it would run it, and a few bars after, so you can check it sounds right. The audience hears nothing.">
         <Btn
-          tone="ghost"
+          className="w-9 !px-0"
           disabled={!pair || pair[0] === pair[1]}
           onClick={() => {
             if (!pair) return;
@@ -293,12 +340,12 @@ function MixIt({ count }: { count: number }) {
           aria-label="Hear this mix first"
           data-testid="hear-mix-it"
         >
-          <Headphones size={13} />
+          <Headphones size={14} />
         </Btn>
       </Ctl>
       <Ctl id="app.mix_it" label="Mix it" explain="Runs the whole transition for you, on the beat: syncs the next track, starts it at the top of the next 8-bar phrase so both tracks line up, and moves the faders and EQs like a DJ would. Touch any control to take over.">
         <Btn tone="accent" className="whitespace-nowrap" style={{ ["--accent" as string]: pair ? DECK_COLORS[pair[1]] : "#a1a1aa" }} disabled={!pair} onClick={() => pair && (kind === "smart" ? (pair[0] === pair[1] ? startTransition(pair[0], pair[1], "blend", 32) : void smartMix(pair[0], pair[1])) : startTransition(pair[0], pair[1], kind, kind === "cut" ? 0 : len))} data-testid="mix-it">
-          <Sparkles size={13} />
+          <Sparkles size={14} />
           {pair ? (pair[0] === pair[1] ? `Start ${L(pair[0])}` : `Mix ${L(pair[0])}→${L(pair[1])}`) : "Mix it"}
         </Btn>
       </Ctl>
@@ -311,16 +358,16 @@ function MixerOptions({ count }: { count: number }) {
   const m = useApp((s) => s.mixer);
   const row = (label: string, explain: string, children: React.ReactNode) => (
     <div className="flex flex-col gap-1">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{label}</div>
+      <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{label}</div>
       {children}
-      <div className="text-[11px] leading-snug text-zinc-500">{explain}</div>
+      <div className="text-xs leading-snug text-zinc-500">{explain}</div>
     </div>
   );
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
-        <button type="button" className="rounded-md p-1 text-zinc-500 hover:bg-white/10 hover:text-zinc-200" aria-label="Mixer options" title="Mixer options">
-          <SlidersHorizontal size={13} />
+        <button type="button" className="flex size-6 items-center justify-center rounded-md border border-white/10 text-zinc-400 hover:bg-white/10 hover:text-zinc-100" aria-label="Mixer options" title="Mixer options">
+          <SlidersHorizontal size={12} />
         </button>
       </Popover.Trigger>
       <Popover.Portal>

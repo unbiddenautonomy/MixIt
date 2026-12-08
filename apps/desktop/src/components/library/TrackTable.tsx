@@ -402,7 +402,7 @@ export function TrackTable() {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ColumnsMenu pro={pro}>
-        <div className="grid h-7 shrink-0 items-center border-b border-white/[0.06]" style={{ gridTemplateColumns: template }} data-testid="table-header">
+        <div className="grid h-6 shrink-0 items-center border-b border-white/[0.06]" style={{ gridTemplateColumns: template }} data-testid="table-header">
           {cols.map(header)}
           <ColumnsButton pro={pro} />
         </div>

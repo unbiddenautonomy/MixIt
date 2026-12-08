@@ -335,43 +335,45 @@ function MicRecorder() {
   );
 }
 
-/** The mic's channel on the mixer, shown while the mic is on. */
+/** The mic's channel on the mixer, shown while the mic is on: on air and talk-over beside its fader. */
 export function MicStrip({ compact }: { compact: boolean }) {
   const enabled = useApp((s) => !!s.settings?.micEnabled);
   const m = useMic();
   const duck = useTelemetry((s) => Math.round(s.t.mic.duckDb));
   if (!enabled) return null;
-  const len = compact ? 84 : 104;
+  const len = 108 - (compact ? 4 : 0);
   return (
-    <div style={{ ["--accent" as string]: MIC_COLOR }} className="mr-1 flex w-[52px] flex-col items-center gap-1.5 rounded-xl bg-black/20 px-1 py-1.5">
-      <button type="button" onClick={() => useMicPanel.open()} className="flex items-center gap-1 text-[11px] font-black uppercase" style={{ color: MIC_COLOR }} aria-label="Mic settings">
-        <Mic size={11} /> Mic
-      </button>
-      <Ctl id="mic.on_air" side="right">
-        <button
-          type="button"
-          onClick={() => setOn("mic.on_air", !m.onAir)}
-          className={clsx("w-11 rounded-md border px-1 py-0.5 text-[11px] font-bold uppercase leading-tight", m.onAir ? "border-transparent bg-red-500 text-white shadow-[0_0_12px_-2px_#ef4444]" : "border-white/10 text-zinc-400 hover:text-zinc-100")}
-          aria-pressed={m.onAir}
-        >
-          {m.onAir ? "On air" : "Off"}
+    <div style={{ ["--accent" as string]: MIC_COLOR }} className="flex shrink-0 items-stretch gap-1 rounded-lg bg-black/20 p-1">
+      <div className="flex w-[60px] flex-col items-stretch justify-between gap-1">
+        <button type="button" onClick={() => useMicPanel.open()} className="flex h-6 items-center justify-center gap-1 rounded-md text-xs font-black uppercase hover:bg-white/[0.06]" style={{ color: MIC_COLOR }} aria-label="Mic settings">
+          <Mic size={12} /> Mic
         </button>
-      </Ctl>
-      <Ctl id="mic.talkover" side="right">
-        <button
-          type="button"
-          onClick={() => setOn("mic.talkover", !m.talkover)}
-          className={clsx("w-11 rounded-md border px-1 py-0.5 text-[11px] font-semibold leading-tight", m.talkover ? "border-white/20 text-zinc-200" : "border-white/10 text-zinc-500")}
-          aria-pressed={m.talkover}
-        >
-          Talk-over
-        </button>
-      </Ctl>
-      <div className={clsx("h-3 font-mono text-[11px]", duck < -1 ? "text-amber-300" : "text-transparent")}>{duck < -1 ? `${duck} dB` : "0"}</div>
-      <div className="mt-auto flex items-end gap-1">
-        <Meter read={(t) => t.mic.peak} height={len} width={3} />
+        <Ctl id="mic.on_air" side="right">
+          <button
+            type="button"
+            onClick={() => setOn("mic.on_air", !m.onAir)}
+            className={clsx("h-7 w-full rounded-md border px-1 text-xs font-bold uppercase", m.onAir ? "border-transparent bg-red-500 text-white shadow-[0_0_12px_-2px_#ef4444]" : "border-white/10 text-zinc-300 hover:text-zinc-100")}
+            aria-pressed={m.onAir}
+          >
+            {m.onAir ? "On air" : "Off"}
+          </button>
+        </Ctl>
+        <Ctl id="mic.talkover" side="right">
+          <button
+            type="button"
+            onClick={() => setOn("mic.talkover", !m.talkover)}
+            className={clsx("h-7 w-full rounded-md border px-1 text-xs font-semibold", m.talkover ? "border-white/25 text-zinc-100" : "border-white/10 text-zinc-400")}
+            aria-pressed={m.talkover}
+            title={duck < -1 ? `Music turned down ${-duck} dB while you talk` : undefined}
+          >
+            {duck < -1 ? `${duck} dB` : "Talk-over"}
+          </button>
+        </Ctl>
+      </div>
+      <div className="flex items-center gap-1">
+        <Meter read={(t) => t.mic.peak} height={len - 16} width={3} />
         <Ctl id="mic.level" side="right">
-          <Fader value={m.level} min={0} max={1} def={0.8} length={len} color={MIC_COLOR} onChange={(v) => setValue("mic.level", v)} label="Mic volume" />
+          <Fader value={m.level} min={0} max={1} def={0.8} length={len} color={MIC_COLOR} onChange={(v) => setValue("mic.level", v)} label="Mic volume" hideLabel />
         </Ctl>
       </div>
     </div>

@@ -5,7 +5,7 @@ import { useValueDrag } from "./drag";
 import { bubbleText } from "./Knob";
 import { ValueBubble } from "./ValueBubble";
 
-export function Fader({ value, min = 0, max = 1, def, onChange, orientation = "vertical", length = 120, color = "var(--accent)", label, className, onRelease, readout }: {
+export function Fader({ value, min = 0, max = 1, def, onChange, orientation = "vertical", length = 120, color = "var(--accent)", label, className, onRelease, readout, hideLabel }: {
   value: number;
   min?: number;
   max?: number;
@@ -19,6 +19,8 @@ export function Fader({ value, min = 0, max = 1, def, onChange, orientation = "v
   onRelease?: () => void;
   /** What the bubble says while it moves (a percentage when left out). */
   readout?: (v: number) => string;
+  /** Leave the name off beside the fader; it still names the fader for screen readers and the bubble. */
+  hideLabel?: boolean;
 }) {
   const vertical = orientation === "vertical";
   const track = useRef<HTMLDivElement>(null);
@@ -67,7 +69,7 @@ export function Fader({ value, min = 0, max = 1, def, onChange, orientation = "v
         </div>
       </div>
       <ValueBubble anchor={track.current} show={busy} text={bubbleText(label, readout ? readout(value) : defaultReadout(n, min < 0 && max > 0))} />
-      {label && <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">{label}</div>}
+      {label && !hideLabel && <div className="text-xs font-medium uppercase tracking-wide text-zinc-400">{label}</div>}
     </div>
   );
 }

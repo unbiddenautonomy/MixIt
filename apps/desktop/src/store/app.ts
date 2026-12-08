@@ -157,7 +157,8 @@ interface AppState {
   projectPath: string | null;
   /** The project has edits that are not saved to a file. */
   projectDirty: boolean;
-  libraryHeight: number;
+  /** The library's height under the decks once someone drags the handle; null shares the height with the waveforms. */
+  libraryHeight: number | null;
   kit: KitSound[];
   pads: PadInfo[];
   /** The tab the tools panel under the decks shows. */
@@ -268,11 +269,12 @@ export const useApp = create<AppState>((set) => ({
   project: null,
   projectPath: null,
   projectDirty: false,
-  libraryHeight: 320,
+  libraryHeight: null,
   kit: [],
   pads: [],
   toolTab: savedTool("tab", TOOL_TABS, "pads"),
-  toolSize: savedTool("size", TOOL_SIZES, "docked"),
+  // Tucked away at first, so the list of tracks has the width; remembered once opened.
+  toolSize: savedTool("size", TOOL_SIZES, "closed"),
   padTabs: ["cues", "cues", "cues", "cues"],
   guideOpen: false,
 

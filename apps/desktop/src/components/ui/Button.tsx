@@ -20,7 +20,7 @@ export function Btn({ tone = "default", active, className, children, size = "md"
       {...rest}
       className={clsx(
         "inline-flex select-none items-center justify-center gap-1.5 rounded-lg border font-medium transition-colors duration-75 disabled:pointer-events-none disabled:opacity-40",
-        size === "sm" ? "h-7 px-2 text-xs" : size === "lg" ? "h-12 px-4 text-sm" : "h-8 px-3 text-xs",
+        size === "sm" ? "h-7 px-2 text-xs" : size === "lg" ? "h-11 px-4 text-sm" : "h-8 px-3 text-[13px]",
         tones[tone],
         // A lit toggle. Quiet (ghost) buttons light softly so a row of them stays calm.
         active && (tone === "ghost" ? "!bg-[var(--accent)]/15 !text-[var(--accent-ink)] !border-[var(--accent)]/30" : "!bg-[var(--accent)] !text-zinc-950 !border-transparent shadow-[0_0_16px_-2px_var(--accent)]"),
@@ -59,7 +59,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
           type="button"
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={clsx("h-6 rounded-md px-2 text-[11px] font-medium transition-colors", o.value === value ? "bg-white/15 text-zinc-50" : "text-zinc-400 hover:text-zinc-200")}
+          className={clsx("h-6 rounded-md px-2 text-xs font-medium transition-colors", o.value === value ? "bg-white/15 text-zinc-50" : "text-zinc-400 hover:text-zinc-200")}
         >
           {o.label}
         </button>

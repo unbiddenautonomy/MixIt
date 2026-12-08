@@ -13,7 +13,7 @@ import { useWaveform } from "./useWaveform";
 
 const ZOOMS = [2, 3, 4, 6, 8, 12, 16, 24, 32];
 
-function Lane({ deck, seconds, height }: { deck: number; seconds: number; height: number }) {
+function Lane({ deck, seconds }: { deck: number; seconds: number }) {
   const info = useApp((s) => s.decks[deck]);
   const wave = useWaveform(info?.detail.track.id);
   const ref = useRef<HTMLCanvasElement>(null);
@@ -56,7 +56,7 @@ function Lane({ deck, seconds, height }: { deck: number; seconds: number; height
             g.fillRect(x - (phrase ? 1 : 0.5), 0, phrase ? 2 : 1, bar ? H : H * 0.18);
             if (!bar) g.fillRect(x - 0.5, H * 0.82, 1, H * 0.18);
             if (phrase) {
-              g.font = "600 11px ui-sans-serif, system-ui";
+              g.font = "600 12px ui-sans-serif, system-ui";
               g.fillText(`${Math.floor(k / d.beatsPerBar) + 1}`, x + 3, 10);
             }
           }
@@ -89,12 +89,12 @@ function Lane({ deck, seconds, height }: { deck: number; seconds: number; height
               g.roundRect(x, 0, 14, 13, 3);
               g.fill();
               g.fillStyle = "#09090b";
-              g.font = "700 11px ui-sans-serif, system-ui";
+              g.font = "700 12px ui-sans-serif, system-ui";
               g.fillText(String((cu.slot ?? 0) + 1), x + 4, 10);
             } else if (cu.role === "mixIn" || cu.role === "mixOut") {
               g.fillStyle = cu.role === "mixIn" ? "#1abc9c" : "#e67e22";
               g.fillRect(x - 1, 0, 2, H);
-              g.font = "600 11px ui-sans-serif, system-ui";
+              g.font = "600 12px ui-sans-serif, system-ui";
               g.fillText(cu.role === "mixIn" ? "MIX IN" : "MIX OUT", x + 4, H - 4);
             }
           }
@@ -109,7 +109,7 @@ function Lane({ deck, seconds, height }: { deck: number; seconds: number; height
           }
         } else {
           g.fillStyle = "rgba(161,161,170,0.6)";
-          g.font = "500 11px ui-sans-serif, system-ui";
+          g.font = "500 12px ui-sans-serif, system-ui";
           g.fillText(`Deck ${String.fromCharCode(65 + deck)} is empty`, 12, H / 2 + 4);
         }
         // Play head.
@@ -127,8 +127,8 @@ function Lane({ deck, seconds, height }: { deck: number; seconds: number; height
   return (
     <canvas
       ref={ref}
-      className="block w-full cursor-grab active:cursor-grabbing"
-      style={{ height, touchAction: "none" }}
+      className="absolute inset-0 block size-full cursor-grab active:cursor-grabbing"
+      style={{ touchAction: "none" }}
       onPointerDown={(e) => {
         if (!info) return;
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -156,26 +156,36 @@ function Lane({ deck, seconds, height }: { deck: number; seconds: number; height
   );
 }
 
-export function WaveStack({ decks }: { decks: number[] }) {
+/** The waveforms' smallest height: two lanes a player can still read the beats in. */
+export const WAVES_MIN_PX = 96;
+
+/**
+ * The waveforms grow with the window. Sharing (the default under the decks) they take a
+ * quarter of the spare height, up to 200 px; with `fill` they take all of it.
+ */
+export function WaveStack({ decks, fill = false }: { decks: number[]; fill?: boolean }) {
   const [zoom, setZoom] = useState(3);
   const seconds = ZOOMS[zoom];
-  const h = decks.length > 2 ? 44 : 60;
   return (
-    <div className="screen relative shrink-0 overflow-hidden rounded-xl border border-white/[0.06] bg-zinc-950">
+    <div
+      className="screen relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/[0.06] bg-zinc-950"
+      style={{ flex: "1 1 104px", minHeight: WAVES_MIN_PX, maxHeight: fill ? undefined : 200 }}
+      data-waves
+    >
       {decks.map((d, i) => (
-        <div key={d} className={clsx("relative", i > 0 && "border-t border-white/[0.06]")}>
-          <div className="pointer-events-none absolute left-2 top-1.5 z-10 rounded px-1.5 text-[11px] font-bold text-zinc-950" style={{ background: DECK_COLORS[d] }}>
+        <div key={d} className={clsx("relative min-h-0 flex-1", i > 0 && "border-t border-white/[0.06]")}>
+          <div className="pointer-events-none absolute left-2 top-1.5 z-10 rounded px-1.5 text-xs font-bold text-zinc-950" style={{ background: DECK_COLORS[d] }}>
             {String.fromCharCode(65 + d)}
           </div>
-          <Lane deck={d} seconds={seconds} height={h} />
+          <Lane deck={d} seconds={seconds} />
         </div>
       ))}
-      <div className="absolute right-2 top-1.5 z-10 flex items-center gap-0.5 rounded-md bg-black/60 p-0.5 text-zinc-300 backdrop-blur">
-        <button className="flex size-6 items-center justify-center rounded hover:bg-white/10" onClick={() => setZoom((z) => Math.min(ZOOMS.length - 1, z + 1))} title="Zoom out">
+      <div className="absolute right-2 top-1.5 z-10 flex items-center gap-0.5 rounded-md bg-black/70 p-0.5 text-zinc-200 backdrop-blur">
+        <button className="flex size-6 items-center justify-center rounded hover:bg-white/10" onClick={() => setZoom((z) => Math.min(ZOOMS.length - 1, z + 1))} title="Zoom out" aria-label="Zoom out">
           <Minus size={12} />
         </button>
-        <span className="w-7 text-center font-mono text-[11px]">{seconds}s</span>
-        <button className="flex size-6 items-center justify-center rounded hover:bg-white/10" onClick={() => setZoom((z) => Math.max(0, z - 1))} title="Zoom in">
+        <span className="w-8 text-center font-mono text-xs">{seconds}s</span>
+        <button className="flex size-6 items-center justify-center rounded hover:bg-white/10" onClick={() => setZoom((z) => Math.max(0, z - 1))} title="Zoom in" aria-label="Zoom in">
           <Plus size={12} />
         </button>
       </div>

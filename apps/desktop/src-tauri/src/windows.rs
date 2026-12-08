@@ -15,6 +15,17 @@ use tauri::{
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent,
 };
 
+/// Maximizes a window that opened bigger than its screen's free area (the screen without
+/// the taskbar or Dock). The main window starts at 1440×900, which hangs off the edge of a
+/// 1280×720 laptop; filled to the screen it shows the whole Mix screen instead.
+pub fn fit_to_screen(win: &tauri::WebviewWindow) {
+    let (Ok(Some(screen)), Ok(size)) = (win.current_monitor(), win.outer_size()) else { return };
+    let free = screen.work_area().size;
+    if size.width > free.width || size.height > free.height {
+        let _ = win.maximize();
+    }
+}
+
 /// The parts that can have a window of their own, with the window's title.
 pub const PARTS: &[(&str, &str)] = &[("library", "MixIt · Library"), ("tools", "MixIt · Tools")];
 

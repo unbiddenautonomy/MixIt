@@ -12,7 +12,7 @@ import { getBackend, isTauri } from "./backend";
 import { Arrange } from "./components/arrange/Arrange";
 import { AutomixDialog } from "./components/arrange/AutomixDialog";
 import { Deck } from "./components/deck/Deck";
-import { WaveStack } from "./components/deck/WaveStack";
+import { WaveStack, WAVES_MIN_PX } from "./components/deck/WaveStack";
 import { refreshCare, refreshRows, refreshSessions, refreshStats, refreshTags } from "./components/library/data";
 import { Library } from "./components/library/Library";
 import { GuidePanel } from "./components/guide/GuidePanel";
@@ -216,7 +216,7 @@ export function App() {
       <div className="app-root flex h-full flex-col bg-zinc-950 text-zinc-200">
         <TopBar />
         <div className="flex min-h-0 flex-1">
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 p-2">
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 p-1.5">
             {newLayout ? (
               <>
                 <LayoutWindow />
@@ -319,6 +319,12 @@ function PartWindow({ part, theme }: { part: Part; theme: string }) {
   );
 }
 
+/**
+ * The Mix screen: waveforms, the decks either side of the mixer, and the library. The deck
+ * row keeps one height on every window, so the waveforms and the library share whatever
+ * height the window has (the library three parts to the waveforms' one, until someone drags
+ * the handle between them).
+ */
 function MixView() {
   const count = useApp((s) => s.settings?.decks ?? 2);
   const libraryHeight = useApp((s) => s.libraryHeight);
@@ -335,31 +341,32 @@ function MixView() {
   if (full) {
     return (
       <>
-        <WaveStack decks={decks} />
-        <div className="flex min-h-0 flex-1 gap-2">
+        <WaveStack decks={decks} fill />
+        <div className="flex min-h-0 flex-[3_1_0px] gap-2">
           <ToolPanel />
         </div>
       </>
     );
   }
+  const below = !(libraryAway && toolsAway);
   return (
     <>
-      <WaveStack decks={decks} />
-      <div className="flex min-h-0 shrink-0 gap-2">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <Deck deck={0} compact={four} />
+      <WaveStack decks={decks} fill={!below || libraryHeight != null} />
+      <div className="flex min-h-0 shrink-0 gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <Deck deck={0} />
           {four && <Deck deck={2} compact />}
         </div>
         <Mixer count={count} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <Deck deck={1} compact={four} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <Deck deck={1} />
           {four && <Deck deck={3} compact />}
         </div>
       </div>
-      {!(libraryAway && toolsAway) && (
+      {below && (
         <>
           <Splitter />
-          <div className="flex min-h-[140px] gap-2" style={{ height: libraryHeight, flex: "1 1 auto" }}>
+          <div className="flex min-h-[120px] gap-2" style={libraryHeight == null ? { flex: "3 1 240px" } : { flex: `0 1 ${libraryHeight}px` }} data-testid="library-row">
             {!libraryAway && (
               <div className="flex min-w-0 flex-1 flex-col">
                 <Library movable />
@@ -373,20 +380,36 @@ function MixView() {
   );
 }
 
-/** Drag to resize the library under the decks. */
+/**
+ * The handle between the decks and the library: drag it to trade height between the
+ * waveforms and the library. A double-click goes back to sharing it automatically.
+ */
 function Splitter() {
-  const start = useRef<{ y: number; h: number } | null>(null);
+  const start = useRef<{ y: number; h: number; max: number } | null>(null);
   const down = (e: PointerEvent) => {
-    start.current = { y: e.clientY, h: useApp.getState().libraryHeight };
+    const row = document.querySelector<HTMLElement>('[data-testid="library-row"]');
+    const waves = document.querySelector<HTMLElement>("[data-waves]");
+    if (!row || !waves) return;
+    const h = row.getBoundingClientRect().height;
+    // The waveforms never get smaller than their smallest.
+    start.current = { y: e.clientY, h, max: h + waves.getBoundingClientRect().height - WAVES_MIN_PX };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent) => {
-    if (!start.current) return;
-    const h = Math.max(140, Math.min(window.innerHeight - 200, start.current.h - (e.clientY - start.current.y)));
-    useApp.getState().set({ libraryHeight: h });
+    const s = start.current;
+    if (!s) return;
+    const h = Math.max(120, Math.min(s.max, s.h - (e.clientY - s.y)));
+    useApp.getState().set({ libraryHeight: Math.round(h) });
   };
   return (
-    <div className="group -my-1 flex h-2 shrink-0 cursor-row-resize items-center justify-center" onPointerDown={down} onPointerMove={move} onPointerUp={() => (start.current = null)}>
+    <div
+      className="group -my-1 flex h-2 shrink-0 cursor-row-resize items-center justify-center"
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={() => (start.current = null)}
+      onDoubleClick={() => useApp.getState().set({ libraryHeight: null })}
+      title="Drag to give the waveforms or the library more room. Double-click to share it again."
+    >
       <div className="h-0.5 w-12 rounded-full bg-white/10 group-hover:bg-white/30" />
     </div>
   );

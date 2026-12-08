@@ -66,8 +66,8 @@ function TabButton({ spec, vertical }: { spec: TabSpec; vertical?: boolean }) {
       data-testid={`tool-tab-${spec.id}`}
       onClick={() => openTool(spec.id)}
       className={clsx(
-        "relative flex items-center gap-1.5 rounded-md text-[11px] font-medium transition-colors",
-        vertical ? "size-8 justify-center" : "h-7 px-2",
+        "relative flex items-center gap-1.5 rounded-md text-xs font-medium transition-colors",
+        vertical ? "size-8 shrink-0 justify-center" : "h-7 px-2",
         active ? "bg-[var(--accent)]/15 text-[var(--accent-ink,#fff)]" : "text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100",
       )}
     >
@@ -81,7 +81,7 @@ function TabButton({ spec, vertical }: { spec: TabSpec; vertical?: boolean }) {
 /** The panel tucked away: just its tab buttons, in a narrow column beside the library. */
 function ToolRail() {
   return (
-    <nav role="tablist" aria-label="Tools" data-testid="tool-panel" data-size="closed" className="flex w-10 shrink-0 flex-col items-center gap-1 rounded-xl border border-white/[0.06] bg-zinc-900/60 py-1.5">
+    <nav role="tablist" aria-label="Tools" data-testid="tool-panel" data-size="closed" className="no-scrollbar flex min-h-0 w-11 shrink-0 flex-col items-center gap-1 overflow-y-auto rounded-xl border border-white/[0.06] bg-zinc-900/60 py-1.5">
       {TOOL_TAB_SPECS.map((t) => (
         <TabButton key={t.id} spec={t} vertical />
       ))}
@@ -91,7 +91,7 @@ function ToolRail() {
 
 function SizeButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="flex size-6 items-center justify-center rounded-md text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100">
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="flex size-7 items-center justify-center rounded-md text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100">
       {children}
     </button>
   );
@@ -174,7 +174,7 @@ export function RecordingTab() {
   const hasReport = useReport((s) => !!s.report);
   const desktop = backend().kind === "tauri";
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto text-[11px] leading-snug text-zinc-400" aria-label="Recording">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto text-xs leading-snug text-zinc-400" aria-label="Recording">
       <div className="flex items-center gap-3">
         <Btn size="lg" tone={rec ? "danger" : "default"} onClick={toggleRecording} aria-label={rec ? "Stop recording" : "Start recording"}>
           {rec ? <Square size={13} fill="currentColor" /> : <Circle size={13} className="text-red-400" fill="currentColor" />}
@@ -186,8 +186,8 @@ export function RecordingTab() {
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Where it goes</div>
-        {desktop ? <span className="break-all font-mono text-[11px] text-zinc-300">{dir || "Your Music folder"}</span> : <span>Your browser's downloads, as a WAV file.</span>}
+        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Where it goes</div>
+        {desktop ? <span className="break-all font-mono text-xs text-zinc-300">{dir || "Your Music folder"}</span> : <span>Your browser's downloads, as a WAV file.</span>}
       </div>
       <label className="flex items-start gap-2">
         <input type="checkbox" className="mt-0.5" checked={float} onChange={(e) => updateSettings({ recordFloat: e.target.checked })} />
@@ -196,7 +196,7 @@ export function RecordingTab() {
         </span>
       </label>
       <div className="flex flex-col gap-1">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">What comes with it</div>
+        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">What comes with it</div>
         <span>The tracklist, saved beside the recording as a CUE sheet and a text list.</span>
         <span>Every move you make, so you can open the mix in Arrange and fix a transition.</span>
         <span>Feedback on how the mix went, once you stop.</span>

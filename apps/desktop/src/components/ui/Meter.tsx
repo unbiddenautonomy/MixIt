@@ -8,17 +8,26 @@ const toDb = (x: number) => (x > 1e-5 ? 20 * Math.log10(x) : -100);
 /** dB to 0..1 meter height (−48 dB … +3 dB, more resolution near the top). */
 const scale = (db: number) => Math.max(0, Math.min(1, (db + 48) / 51)) ** 1.4;
 
-export function Meter({ read, height = 120, width = 6, channels = 2 }: { read: (t: Telemetry) => [number, number]; height?: number; width?: number; channels?: 1 | 2 }) {
+/**
+ * Vertical by default: `height` is its length and `width` each channel's thickness. Laid
+ * flat (`horizontal`), the bars fill from left to right and `height` is still the length.
+ */
+export function Meter({ read, height = 120, width = 6, channels = 2, horizontal = false }: { read: (t: Telemetry) => [number, number]; height?: number; width?: number; channels?: 1 | 2; horizontal?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const ratio = useDevicePixelRatio();
   useEffect(() => {
     const c = ref.current!;
     const dpr = window.devicePixelRatio || 1;
     const w = channels * width + (channels - 1) * 2;
-    c.width = w * dpr;
-    c.height = height * dpr;
+    c.width = (horizontal ? height : w) * dpr;
+    c.height = (horizontal ? w : height) * dpr;
     const g = c.getContext("2d")!;
     g.scale(dpr, dpr);
+    // Drawn upright; laid flat, the canvas is turned a quarter so the bars fill to the right.
+    if (horizontal) {
+      g.translate(height, 0);
+      g.rotate(Math.PI / 2);
+    }
     const hold = [0, 0];
     const holdAt = [0, 0];
     const smooth = [0, 0];
@@ -58,6 +67,7 @@ export function Meter({ read, height = 120, width = 6, channels = 2 }: { read: (
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [read, height, width, channels, ratio]);
-  return <canvas ref={ref} className="screen screen-bg rounded-[2px]" style={{ width: channels * width + (channels - 1) * 2, height }} />;
+  }, [read, height, width, channels, ratio, horizontal]);
+  const thick = channels * width + (channels - 1) * 2;
+  return <canvas ref={ref} className="screen screen-bg rounded-[2px]" style={horizontal ? { width: height, height: thick } : { width: thick, height }} />;
 }
