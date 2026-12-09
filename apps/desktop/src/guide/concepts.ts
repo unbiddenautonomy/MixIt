@@ -288,7 +288,8 @@ export const CONCEPTS: Concept[] = [
     body: [
       "Open a deck's Stems tab (beside its pads) and press Split into stems: MixIt separates the track into four parts: the vocals, the drums, the bass and everything else (the melody). It takes a little while the first time and is remembered after that.",
       "Then each part has its own button: switch the vocals off for an instrumental, or everything but the vocals for an a cappella you can lay over another track. Turning one track's drums off while the next track's drums play is a clean way to swap rhythms.",
-      "The split is a quick one made by analysing the sound, so a little of each part can leak into the others (the kick's boom often sits with the bass).",
+      "In the desktop app a trained splitter does the work, and Settings > Stems has two qualities. Quick takes about a minute a track and is good for most mixing. Best takes the vocals and drums out far more cleanly, but can take several times as long as the track plays: start it and keep playing, and the parts appear on the deck when it is done.",
+      "In a browser, or with the trained splitter off, the split is a quick one made by analysing the sound, so a little of each part can leak into the others (the kick's boom often sits with the bass).",
     ],
     controls: ["deck.A.stem.vocals.mute", "deck.A.stem.drums.mute", "deck.A.stem.bass.mute", "deck.A.stem.melody.mute"],
     glossary: ["stems"],
