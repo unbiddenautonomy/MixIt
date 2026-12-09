@@ -194,19 +194,21 @@ mod tests {
             }
             std::thread::sleep(Duration::from_millis(1));
         }
-        let deadline = std::time::Instant::now() + Duration::from_secs(5);
-        while t.stats.frames.load(Ordering::Relaxed) < 50_000 && std::time::Instant::now() < deadline {
+        // 200 blocks of 256 = 51_200 frames: every whole 10 ms frame comes out. Wait for all of
+        // them, since a busy machine can still be cleaning the last one.
+        let want: u64 = 51_200 / 480 * 480;
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while t.stats.frames.load(Ordering::Relaxed) < want && std::time::Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(5));
         }
-        // 200 blocks of 256 = 51_200 frames: every whole 10 ms frame comes out.
-        assert_eq!(t.stats.frames.load(Ordering::Relaxed), 51_200 / 480 * 480);
+        assert_eq!(t.stats.frames.load(Ordering::Relaxed), want);
         assert_eq!(t.stats.dropped.load(Ordering::Relaxed), 0);
         drop(t);
         let n = out_rx.slots();
         let c = out_rx.read_chunk(n).unwrap();
         let (a, b) = c.as_slices();
         let got: f64 = a.iter().chain(b).map(|&v| v as f64 * v as f64).sum();
-        assert_eq!(n, 51_200 / 480 * 480 * 2);
+        assert_eq!(n as u64, want * 2);
         assert!(got < sent * 0.3, "noise {sent:.3} -> {got:.3}");
     }
 }
