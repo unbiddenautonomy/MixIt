@@ -195,13 +195,28 @@ function Mixing({ s }: { s: Settings }) {
       {backend().kind === "tauri" && (
         <Field label="Stems" hint="Splitting a track into vocals, drums, bass and melody. The trained splitter is much cleaner; it is downloaded once (about 166 MB) the first time you split a track. Off, or without internet, MixIt uses its quick split, which needs no download.">
           <Toggle on={s.trainedStems !== false} onChange={(v) => updateSettings({ trainedStems: v })} label="Use the trained splitter" />
+          <label className="flex items-center gap-2 text-xs text-zinc-300">
+            <span className="shrink-0">Quality</span>
+            <select
+              className="input h-8 min-w-0 flex-1"
+              value={s.stemModel ?? "htdemucs"}
+              disabled={s.trainedStems === false}
+              onChange={(e) => updateSettings({ stemModel: e.target.value as "htdemucs" | "bs-roformer-sw" })}
+            >
+              <option value="htdemucs">Quick: about a minute a track</option>
+              <option value="bs-roformer-sw">Best: cleanest stems, very slow</option>
+            </select>
+          </label>
+          <p className="text-xs text-zinc-500">
+            Best uses a much larger model (downloaded once, about 353 MB) that takes the vocals and drums out far more cleanly. It can take several times as long as the track plays, so start it and keep mixing: the stems appear on the deck when it finishes. Tracks you already split stay as they are until you split them again.
+          </p>
           <Toggle
             on={!!s.cleanVocals}
             onChange={(v) => updateSettings({ cleanVocals: v })}
             label="Cleaner vocals (much slower)"
           />
           <p className="text-xs text-zinc-500">
-            After the trained splitter, a second, larger model takes the singing out almost without the music around it, for clean acapellas. It is downloaded once (about 464 MB) and takes several minutes a track.
+            After the Quick splitter, a second, larger model takes the singing out almost without the music around it, for clean acapellas. It is downloaded once (about 464 MB) and takes several minutes a track. Best doesn't need it: its vocals are already as clean.
           </p>
         </Field>
       )}
