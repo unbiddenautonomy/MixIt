@@ -3,7 +3,7 @@
 // "Mix it" button that runs a whole transition in time with the music.
 import clsx from "clsx";
 import * as Popover from "@radix-ui/react-popover";
-import { Headphones, SlidersHorizontal, SlidersVertical, Sparkles, Square } from "lucide-react";
+import { ChevronsRight, Headphones, SlidersHorizontal, SlidersVertical, Sparkles, Square } from "lucide-react";
 import { useMemo, useState } from "react";
 import { choose, setOn, setValue } from "../../lib/actions";
 import { startTransition, cancelTransition, transitionPair, useTransition, type TransitionId } from "../../lib/transition";
@@ -32,15 +32,20 @@ export function channelOrder(count: number): number[] {
 // room: each deck's EQ as a block of four knobs with the volume faders and the master and
 // headphone levels between them; the crossfader with a headphone cue at each end; and
 // Mix it. Pro adds one line above: gain, cue mix, the studio buttons and the options.
-// With four decks the channels are narrower and each cue sits above its fader.
+//
+// With four decks the Mix screen passes `shown`, the two decks shown in full: their
+// channels take the usual places, and a fourth line holds the volume and headphone cue of
+// the two decks shown as strips, level with those strips. Without it (a layout's own mixer)
+// all four channels sit side by side, narrower, each cue above its fader.
 
 /** Heights of the mixer's lines, shared with the deck so the two line up. */
 export const MIXER_TOP_PX = 116;
 
-export function Mixer({ count }: { count: number }) {
+export function Mixer({ count, shown, onFold }: { count: number; shown?: [number, number]; onFold?: () => void }) {
   const pro = usePro();
-  const order = channelOrder(count);
-  const four = count > 2;
+  const four = count > 2 && !shown;
+  const order = shown && count > 2 ? shown : channelOrder(count);
+  const strips = shown && count > 2 ? shown.map((d) => (d % 2 === 0 ? (d === 0 ? 2 : 0) : d === 1 ? 3 : 1)) : null;
   const half = order.length / 2;
   const autodj = useAutoDj((s) => s.phase !== "off");
   return (
@@ -57,12 +62,44 @@ export function Mixer({ count }: { count: number }) {
         ))}
       </div>
       <div className="flex h-9 items-center gap-2">
-        {!four && <CueButton deck={0} wide />}
-        <Crossfader length={four ? 260 : 176} />
-        {!four && <CueButton deck={1} wide />}
+        {!four && <CueButton deck={order[0]} wide />}
+        <Crossfader length={four ? 260 : count > 2 ? 160 : 176} />
+        {!four && <CueButton deck={order[1]} wide />}
       </div>
-      {autodj ? <AutoDjStrip /> : <MixIt count={count} />}
+      {autodj ? <AutoDjStrip /> : <MixIt count={count} onFold={onFold} />}
+      {strips && <StripChannels decks={strips} />}
     </section>
+  );
+}
+
+/**
+ * Four decks: the volume and headphone cue of the two decks shown as strips, level with
+ * the strips. Their EQ is a click away: show the deck in full and its channel follows.
+ */
+function StripChannels({ decks }: { decks: number[] }) {
+  return (
+    <div className="flex h-10 items-center gap-2 rounded-lg bg-black/20 px-1.5" data-testid="strip-channels">
+      {decks.map((d, i) => (
+        <StripChannel key={d} deck={d} mirror={i === 1} />
+      ))}
+    </div>
+  );
+}
+
+function StripChannel({ deck, mirror }: { deck: number; mirror: boolean }) {
+  const L = String.fromCharCode(65 + deck);
+  const fader = useApp((s) => s.mixer.channels[deck].fader);
+  const color = DECK_COLORS[deck];
+  return (
+    <div className={clsx("flex min-w-0 flex-1 items-center gap-1.5", mirror && "flex-row-reverse")} style={{ ["--accent" as string]: color }} data-testid={`channel-${L}`}>
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-black text-zinc-950" style={{ background: color }}>
+        {L}
+      </span>
+      <CueButton deck={deck} />
+      <Ctl id={`mixer.${L}.fader`} className="min-w-0 flex-1 justify-center">
+        <Fader value={fader} min={0} max={1} def={1} orientation="horizontal" length={92} color={color} onChange={(v) => setValue(`mixer.${L}.fader`, v)} label={`Volume ${L}`} hideLabel />
+      </Ctl>
+    </div>
   );
 }
 
@@ -174,6 +211,22 @@ function CueButton({ deck, wide = false }: { deck: number; wide?: boolean }) {
   );
 }
 
+/**
+ * The mixer folded away while a DJ controller is connected (the controller has one): a slim
+ * column the decks give back on a click, with the level of the whole mix so clipping still shows.
+ */
+export function FoldedMixer({ onOpen }: { onOpen: () => void }) {
+  return (
+    <section className="flex w-11 shrink-0 flex-col items-center gap-2 rounded-xl border border-white/[0.06] bg-zinc-900/60 py-2" data-testid="mixer-folded">
+      <button type="button" onClick={onOpen} title="Show the mixer: EQ, volume, crossfader and Mix it" aria-label="Show the mixer" className="flex w-8 flex-1 flex-col items-center justify-center gap-2 rounded-lg text-zinc-300 hover:bg-white/[0.06] hover:text-zinc-50">
+        <SlidersVertical size={15} />
+        <span className="text-xs font-medium [writing-mode:vertical-rl]">Mixer</span>
+      </button>
+      <Meter read={(t) => t.master.peak} height={60} width={4} />
+    </section>
+  );
+}
+
 /** The level of the whole mix and of the headphones, between the channels. */
 function MasterColumn() {
   const master = useApp((s) => s.mixer.master);
@@ -250,16 +303,35 @@ export function Crossfader({ length }: { length: number }) {
   const x = useApp((s) => s.mixer.crossfader);
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
-      <span className="text-[13px] font-black" style={{ color: DECK_COLORS[0] }}>
-        A
-      </span>
+      <XfSide side={0} />
       <Ctl id="mixer.crossfader">
         <Fader value={x} min={-1} max={1} def={0} orientation="horizontal" length={length} color="var(--color-zinc-100)" onChange={(v) => setValue("mixer.crossfader", v)} label="Crossfader" hideLabel />
       </Ctl>
-      <span className="text-[13px] font-black" style={{ color: DECK_COLORS[1] }}>
-        B
-      </span>
+      <XfSide side={2} />
     </div>
+  );
+}
+
+/** The decks at one end of the crossfader (A and C on the left, B and D on the right, unless
+ *  the person moved them in the mixer's options), so with four decks it never reads as deck A
+ *  alone. An end with no deck shows its side's name in grey. */
+function XfSide({ side }: { side: 0 | 2 }) {
+  const count = useApp((s) => s.settings?.decks ?? 2);
+  const assign = useApp((s) => s.mixer.assign);
+  const decks = assign.slice(0, count).flatMap((a, d) => (a === side ? [d] : []));
+  const name = side === 0 ? "left" : "right";
+  return (
+    <span className="flex gap-0.5 text-[13px] font-black" title={decks.length ? `Decks on the ${name} end: ${decks.map((d) => String.fromCharCode(65 + d)).join(", ")}` : `No deck on the ${name} end`}>
+      {decks.length ? (
+        decks.map((d) => (
+          <span key={d} style={{ color: DECK_COLORS[d] }}>
+            {String.fromCharCode(65 + d)}
+          </span>
+        ))
+      ) : (
+        <span className="text-zinc-400">{side === 0 ? "A" : "B"}</span>
+      )}
+    </span>
   );
 }
 
@@ -268,7 +340,7 @@ export { transitionPair } from "../../lib/transition";
 const SMART_EXPLAIN =
   "Picks the transition for these two tracks the way Auto DJ does: a bass swap for two heavy tracks, a filter fade for clashing keys or a big drop in energy, an echo out across very different tempos, a long blend when everything fits. It also picks the length, shifts a clashing key, loops a short ending and waits for a sung line to finish. A message says what it chose and why.";
 
-function MixIt({ count }: { count: number }) {
+function MixIt({ count, onFold }: { count: number; onFold?: () => void }) {
   const transitions = useApp((s) => s.transitions);
   const running = useTransition((s) => s.running);
   const [kind, setKind] = useState<TransitionId | "smart">("smart");
@@ -349,6 +421,11 @@ function MixIt({ count }: { count: number }) {
           {pair ? (pair[0] === pair[1] ? `Start ${L(pair[0])}` : `Mix ${L(pair[0])}→${L(pair[1])}`) : "Mix it"}
         </Btn>
       </Ctl>
+      {onFold && (
+        <button type="button" onClick={onFold} title="Fold the mixer away: your controller has one" aria-label="Fold the mixer" className="flex h-8 w-6 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100">
+          <ChevronsRight size={14} />
+        </button>
+      )}
     </div>
   );
 }

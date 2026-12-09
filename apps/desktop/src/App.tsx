@@ -16,7 +16,7 @@ import { WaveStack, WAVES_MIN_PX } from "./components/deck/WaveStack";
 import { refreshCare, refreshRows, refreshSessions, refreshStats, refreshTags } from "./components/library/data";
 import { Library } from "./components/library/Library";
 import { GuidePanel } from "./components/guide/GuidePanel";
-import { Crossfader, Mixer } from "./components/mixer/Mixer";
+import { Crossfader, FoldedMixer, Mixer } from "./components/mixer/Mixer";
 import { StudioPanel } from "./components/studio/StudioPanel";
 import { CommandPalette } from "./components/shell/CommandPalette";
 import { DialogHost } from "./components/shell/Dialogs";
@@ -48,7 +48,7 @@ import { installKeyboard, menuKeys } from "./lib/keyboard";
 import { installMacMenu, MENU_ONLY } from "./lib/macMenu";
 import { platform } from "./lib/platform";
 import { useTheme } from "./lib/theme";
-import { useApp } from "./store/app";
+import { showDeckInFull, useApp } from "./store/app";
 import { useLibrary } from "./store/library";
 import { useTelemetry } from "./store/telemetry";
 import { layoutDo, useLayout } from "./store/layout";
@@ -334,6 +334,14 @@ function MixView() {
   const toolsAway = useScreens((s) => !!s.placement.tools);
   const full = useApp((s) => s.toolSize === "full") && !toolsAway;
   const four = count > 2;
+  // Four decks: one deck in full on each side, the other a strip under it; a click on the
+  // strip's letter swaps them, and the mixer's channel follows.
+  const fullDecks = useApp((s) => s.fullDecks);
+  const [left, right] = four ? fullDecks : [0, 1];
+  // A DJ controller has its own mixer, so the screen's folds away and the decks get its room.
+  const controller = useApp((s) => !!s.settings?.controllerConnected);
+  const mixerOpen = useApp((s) => s.mixerOpen);
+  const folded = controller && !mixerOpen;
   // With the tools panel on the whole screen the decks and library step aside, but the
   // waveforms of what is playing always stay in view.
   if (full) {
@@ -354,13 +362,13 @@ function MixView() {
       <WaveStack decks={decks} fill={!below || libraryHeight != null} basis={libraryAway ? 160 : undefined} />
       <div className="flex min-h-0 shrink-0 gap-1.5">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <Deck deck={0} />
-          {four && <Deck deck={2} compact />}
+          <Deck deck={left} />
+          {four && <DeckStrip deck={stripOf(left)} onOpen={() => showDeckInFull(stripOf(left))} />}
         </div>
-        <Mixer count={count} />
+        {folded ? <FoldedMixer onOpen={() => useApp.getState().set({ mixerOpen: true })} /> : <Mixer count={count} shown={[left, right]} onFold={controller ? () => useApp.getState().set({ mixerOpen: false }) : undefined} />}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <Deck deck={1} />
-          {four && <Deck deck={3} compact />}
+          <Deck deck={right} />
+          {four && <DeckStrip deck={stripOf(right)} onOpen={() => showDeckInFull(stripOf(right))} />}
         </div>
       </div>
       {below && (
@@ -379,6 +387,9 @@ function MixView() {
     </>
   );
 }
+
+/** The deck that shares a side with this one: A with C, B with D. */
+const stripOf = (deck: number) => (deck % 2 === 0 ? 2 - deck : 4 - deck);
 
 /** The decks shown: A and B, and C and D once something is loaded on them. */
 function useShownDecks(): number[] {
@@ -433,7 +444,8 @@ function Splitter() {
     if (!row || !waves) return;
     const h = row.getBoundingClientRect().height;
     // The waveforms never get smaller than their smallest.
-    start.current = { y: e.clientY, h, max: h + waves.getBoundingClientRect().height - WAVES_MIN_PX };
+    const min = parseFloat(getComputedStyle(waves).minHeight) || WAVES_MIN_PX;
+    start.current = { y: e.clientY, h, max: h + waves.getBoundingClientRect().height - min };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent) => {

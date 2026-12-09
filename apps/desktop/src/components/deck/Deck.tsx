@@ -49,7 +49,7 @@ export async function loadOnDeck(deck: number, trackId: number) {
 /** Heights of the deck's lines, in CSS pixels. */
 export const DECK_LINES = { header: 40, overview: 28, transport: 44, tabs: 24, pads: 40, pro: 32 } as const;
 
-export function Deck({ deck, compact = false }: { deck: number; compact?: boolean }) {
+export function Deck({ deck }: { deck: number }) {
   const L = String.fromCharCode(65 + deck);
   const info = useApp((s) => s.decks[deck]);
   const pro = usePro();
@@ -57,7 +57,6 @@ export function Deck({ deck, compact = false }: { deck: number; compact?: boolea
   const drop = useDropTarget(`deck-${deck}`, { label: `Load on deck ${L}`, tracks: (ids) => loadOnDeck(deck, ids[0]) });
   const over = drop.over;
   const color = DECK_COLORS[deck];
-  if (compact) return <DeckStrip deck={deck} />;
 
   return (
     <section
@@ -107,7 +106,7 @@ export function DeckStrip({ deck, onOpen }: { deck: number; onOpen?: () => void 
   return (
     <section
       style={{ ["--accent" as string]: DECK_COLORS[deck] }}
-      className={clsx("@container flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border bg-zinc-900/60 px-2", drop.over ? "border-[var(--accent)] bg-[var(--accent)]/5" : "border-white/[0.06]")}
+      className={clsx("@container flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border bg-zinc-900/60 px-2", drop.over ? "border-[var(--accent)] bg-[var(--accent)]/5" : "border-white/[0.06]")}
       onPointerDown={() => useApp.getState().set({ targetDeck: deck })}
       {...drop.props}
       data-deck={L}

@@ -18,9 +18,9 @@ function Waves() {
   return <WaveStack decks={decks} fill />;
 }
 
+/** Each deck is a part of its own here, so all four are shown in full; folding one makes room. */
 function DeckUnit({ deck }: { deck: number }) {
-  const four = useApp((s) => (s.settings?.decks ?? 2) > 2);
-  return <Deck deck={deck} compact={four} />;
+  return <Deck deck={deck} />;
 }
 
 function MixerUnit() {

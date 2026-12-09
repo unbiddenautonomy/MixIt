@@ -49,6 +49,10 @@ const SCENES = [
   { name: "library on another screen", run: `window.mixit.useApp.getState().set({ toolTab: "pads", toolSize: "closed" }); window.mixit.useScreens.setState({ placement: { library: "Monitor" } })`, rows: () => 0, back: `window.mixit.useScreens.setState({ placement: {} })`, expect: `document.querySelector("[data-testid=tool-panel]")?.dataset.size === "wide" || "the tools are not open across the laptop"` },
   // The Library screen keeps the waveforms and a strip per deck above the list.
   { name: "Library screen", run: `window.mixit.useApp.getState().set({ toolSize: "closed", workspace: "library" })`, rows: (size) => size.library, back: `window.mixit.useApp.getState().set({ workspace: "mix" })` },
+  // Four decks: C and D as strips under A and B, each swapping in when pressed; the library loses a row or two.
+  { name: "four decks", run: `(async () => { const app = window.mixit.useApp; const b = window.mixit.backend(); app.getState().set({ toolSize: "closed", settings: { ...app.getState().settings, decks: 4 } }); const rows = (await b.search("")).filter((r) => r.bpm); app.getState().setDeck(await b.loadTrack(2, rows[2].id)); app.getState().setDeck(await b.loadTrack(3, rows[3].id)); })()`, rows: (size, mode) => Math.max(1, size[mode] - 2), back: `window.mixit.useApp.getState().set({ settings: { ...window.mixit.useApp.getState().settings, decks: 2 } })`, expect: `document.querySelectorAll("[aria-label^='Show deck ']").length === 2 || "the decks C and D are not strips"` },
+  // A DJ controller: its hardware does the mixing, so the on-screen mixer folds to a bar.
+  { name: "a DJ controller", run: `window.mixit.useApp.getState().set({ toolSize: "closed", mixerOpen: false, settings: { ...window.mixit.useApp.getState().settings, controllerConnected: true } })`, back: `window.mixit.useApp.getState().set({ settings: { ...window.mixit.useApp.getState().settings, controllerConnected: false } })`, expect: `!!document.querySelector("[data-testid=mixer-folded]") || "the mixer did not fold"` },
   { name: "looping and playing", run: `(async () => { const b = window.mixit.backend(); window.mixit.useApp.getState().set({ toolSize: "closed" }); await b.action("deck.A.loop.auto", { type: "press" }); await b.action("deck.A.loop.auto", { type: "release" }); await b.action("deck.B.play", { type: "press" }); await b.action("deck.B.play", { type: "release" }); })()` },
   { name: "empty decks", run: `(async () => { const b = window.mixit.backend(); for (const d of ["A", "B"]) { await b.action("deck." + d + ".eject", { type: "press" }); await b.action("deck." + d + ".eject", { type: "release" }); } window.mixit.useApp.setState((s) => ({ decks: s.decks.map(() => null) })); })()` },
 ];
@@ -254,7 +258,7 @@ try {
         const g = await page.evaluate(fit);
         if (g.tall > 0) problems.push(`${scene.name}: the screen is ${g.tall} px taller than the window`);
         if (g.wide > 0) problems.push(`${scene.name}: the screen is ${g.wide} px wider than the window`);
-        const promised = scene.rows ? scene.rows(size) : size[mode];
+        const promised = scene.rows ? scene.rows(size, mode) : size[mode];
         if (g.rows < promised) problems.push(`${scene.name}: ${g.rows} tracks in view, the plan promises ${promised}`);
         for (const p of await page.evaluate(sticksOut)) problems.push(`${scene.name}: ${p}`);
         for (const p of await page.evaluate(readability)) problems.push(`${scene.name}: ${p}`);

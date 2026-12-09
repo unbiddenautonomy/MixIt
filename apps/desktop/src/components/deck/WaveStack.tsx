@@ -158,6 +158,8 @@ function Lane({ deck, seconds }: { deck: number; seconds: number }) {
 
 /** The waveforms' smallest height: two lanes a player can still read the beats in. */
 export const WAVES_MIN_PX = 96;
+/** With four lanes each may get as thin as 18 px, so four decks still fit the smallest window. */
+export const wavesMin = (lanes: number) => (lanes > 2 ? 78 : WAVES_MIN_PX);
 
 /**
  * The waveforms grow with the window. Sharing (the default under the decks) they take a
@@ -170,12 +172,12 @@ export function WaveStack({ decks, fill = false, small = false, basis = 104 }: {
   return (
     <div
       className="screen relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/[0.06] bg-zinc-950"
-      style={small ? { flex: `0 0 ${WAVES_MIN_PX}px` } : { flex: `1 1 ${basis}px`, minHeight: WAVES_MIN_PX, maxHeight: fill ? undefined : 200 }}
+      style={small ? { flex: `0 0 ${WAVES_MIN_PX}px` } : { flex: `1 1 ${basis}px`, minHeight: wavesMin(decks.length), maxHeight: fill ? undefined : 200 }}
       data-waves
     >
       {decks.map((d, i) => (
         <div key={d} className={clsx("relative min-h-0 flex-1", i > 0 && "border-t border-white/[0.06]")}>
-          <div className="pointer-events-none absolute left-2 top-1.5 z-10 rounded px-1.5 text-xs font-bold text-zinc-950" style={{ background: DECK_COLORS[d] }}>
+          <div className={clsx("pointer-events-none absolute left-2 z-10 rounded px-1.5 text-xs font-bold text-zinc-950", decks.length > 2 ? "top-px" : "top-1.5")} style={{ background: DECK_COLORS[d] }}>
             {String.fromCharCode(65 + d)}
           </div>
           <Lane deck={d} seconds={seconds} />
