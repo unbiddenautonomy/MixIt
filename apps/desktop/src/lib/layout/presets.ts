@@ -31,13 +31,22 @@ const ALWAYS: UnitId[] = ["mixer", "tool.pads"];
 const placer = (kind: BuiltIn) => (unit: UnitId) =>
   kind === "controller" && ALWAYS.includes(unit) ? place(unit, { noController: true, controller: true }) : place(unit, { controller: CONTROLLER_FOLDS.includes(unit) });
 
-/** Tools, track details and the queues, sharing one column. Prepare gives track details a stack of its own above the rest. */
-function sideColumn(kind: BuiltIn): LayoutNode {
+/** The tools you play during a mix: on two screens they stay on the laptop, under the decks. */
+const PLAYED: UnitId[] = ["tool.pads", "tool.steps", "tool.effects", "tool.mic", "tool.record"];
+
+/**
+ * Tools, track details and the queues, sharing one column. Prepare gives track details a
+ * stack of its own above the rest. `played` false leaves out the tools that stay with the decks.
+ */
+function sideColumn(kind: BuiltIn, played = true): LayoutNode {
   const p = placer(kind);
-  const tools: UnitId[] = ["tool.pads", "tool.steps", "tool.effects", "tool.mic", "tool.record", "tool.make", "autodj", "suggestions", "studio", "guide", "clock"];
+  const tools: UnitId[] = [...(played ? PLAYED : []), "tool.make", "autodj", "suggestions", "studio", "guide", "clock"];
   if (kind === "prepare") return split("col", [stack(p("details")), stack(p("suggestions"), ...tools.filter((u) => u !== "suggestions").map(p))], [0.5, 0.5]);
   return stack(p("details"), ...tools.map(p));
 }
+
+/** Whether a two-screen layout keeps the played tools with the decks: the layouts for playing do. */
+const toolsWithDecks = (kind: BuiltIn) => kind === "standard" || kind === "controller";
 
 /** Waveforms, then decks either side of the mixer. With four decks, C sits under A and D under B. */
 function deckRow(kind: BuiltIn): LayoutNode {
@@ -49,10 +58,10 @@ function performance(kind: BuiltIn, waveShare: number): LayoutNode {
   return split("col", [stack(placer(kind)("waves")), deckRow(kind)], [waveShare, 1 - waveShare]);
 }
 
-function browse(kind: BuiltIn): LayoutNode {
+function browse(kind: BuiltIn, played = true): LayoutNode {
   const p = placer(kind);
   const sizes = kind === "prepare" ? [0.14, 0.48, 0.38] : [0.16, 0.56, 0.28];
-  return split("row", [stack(p("sidebar")), stack(p("library")), sideColumn(kind)], sizes);
+  return split("row", [stack(p("sidebar")), stack(p("library")), sideColumn(kind, played)], sizes);
 }
 
 /** How much of one screen's height the waveforms, the decks and the library get. */
@@ -85,17 +94,23 @@ export function laptop(kind: BuiltIn = "standard"): Layout {
   };
 }
 
-/** Two screens: the decks and mixer on the performance screen, the library and tools on the other. */
+/**
+ * Two screens: the decks and mixer on the performance screen, the library on the other. The
+ * layouts for playing keep the tools you play (pads, steps, effects, mic, recording) on the
+ * performance screen under the decks; the rest go with the library.
+ */
 export function laptopAndScreen(perf: ScreenRef, other: ScreenRef, kind: BuiltIn = "standard"): Layout {
   const p = placer(kind);
+  const played = toolsWithDecks(kind);
+  const mix = played ? split("col", [stack(p("waves")), deckRow(kind), stack(...PLAYED.map(p))], kind === "controller" ? [0.34, 0.36, 0.3] : [0.24, 0.42, 0.34]) : performance(kind, 0.3);
   return {
     version: 1,
     preset: kind === "standard" ? "laptop+screen" : kind,
     edited: false,
     nextWin: 3,
     windows: [
-      { id: MAIN, screen: perf, bounds: "full", fullscreen: false, page: kind === "arrange" ? "arrange" : "mix", pages: { mix: performance(kind, kind === "controller" ? 0.4 : 0.3), arrange: stack(p("arrange")) } },
-      { id: "w2", screen: other, bounds: "full", fullscreen: false, page: "library", pages: { library: browse(kind) } },
+      { id: MAIN, screen: perf, bounds: "full", fullscreen: false, page: kind === "arrange" ? "arrange" : "mix", pages: { mix, arrange: stack(p("arrange")) } },
+      { id: "w2", screen: other, bounds: "full", fullscreen: false, page: "library", pages: { library: browse(kind, !played) } },
     ],
   };
 }

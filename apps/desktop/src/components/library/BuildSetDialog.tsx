@@ -193,14 +193,14 @@ function Builder({ req }: { req: Req }) {
                 onClick={() => setShape(s.id)}
                 title={s.about}
                 data-testid={`shape-${s.id}`}
-                className={clsx("flex flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[11px] transition-colors", shape === s.id ? "border-sky-400/60 bg-sky-400/10 text-sky-200" : "border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:border-white/20 hover:text-zinc-200")}
+                className={clsx("flex flex-col items-center gap-1 rounded-lg border px-1 py-2 text-xs transition-colors", shape === s.id ? "border-sky-400/60 bg-sky-400/10 text-sky-200" : "border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:border-white/20 hover:text-zinc-200")}
               >
                 <ShapeLine shape={s.id} />
                 <span className="text-center leading-tight">{s.label}</span>
               </button>
             ))}
           </div>
-          <p className="-mt-1 text-[11px] text-zinc-500">{shapeInfo.about}</p>
+          <p className="-mt-1 text-xs text-zinc-500">{shapeInfo.about}</p>
 
           <label className="flex items-center gap-2 text-xs" data-testid="set-vocals">
             <span className="text-zinc-500">Singing</span>
@@ -210,7 +210,7 @@ function Builder({ req }: { req: Req }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
             <label className="flex min-w-0 flex-1 items-center gap-2">
               <span className="shrink-0 text-zinc-500">Only tracks matching</span>
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="optional, like genre:house or bpm:120-128" className="input h-8 min-w-0 flex-1 font-mono text-[11px]" aria-label="Only tracks matching" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="optional, like genre:house or bpm:120-128" className="input h-8 min-w-0 flex-1 font-mono text-xs" aria-label="Only tracks matching" />
             </label>
             <span className="flex items-center gap-1.5 text-zinc-500">
               Opens with
@@ -238,13 +238,13 @@ function Builder({ req }: { req: Req }) {
               <ol className="max-h-56 overflow-y-auto text-xs">
                 {set.map((r, i) => (
                   <li key={r.id} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={clsx("grid grid-cols-[22px_1fr_56px_40px_34px_42px] items-center gap-2 rounded px-1 py-1", hover === i && "bg-white/[0.05]")}>
-                    <span className="text-right font-mono text-[11px] text-zinc-600">{i + 1}</span>
+                    <span className="text-right font-mono text-xs text-zinc-600">{i + 1}</span>
                     <span className="min-w-0 truncate">
                       <span className="text-zinc-100">{r.title}</span>
                       <span className="text-zinc-500"> · {r.artist}</span>
                     </span>
                     <span className="text-right font-mono tabular-nums text-zinc-300">{fmtBpm(r.bpm)}</span>
-                    <span className="text-center font-mono text-[11px] font-semibold" style={{ color: inkColor(keyColor(r.key)) }}>
+                    <span className="text-center font-mono text-xs font-semibold" style={{ color: inkColor(keyColor(r.key)) }}>
                       {keyLabel(r.key, notation)}
                     </span>
                     <span className="text-right font-mono text-zinc-400" title="Energy">

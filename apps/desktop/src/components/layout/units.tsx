@@ -15,12 +15,12 @@ function Waves() {
   const loaded = useApp((s) => s.decks.map((d) => (d ? 1 : 0)).join(""));
   // Empty C and D lanes would only take space, as on the Mix screen today.
   const decks = count > 2 ? [0, 1, 2, 3].filter((d) => d < 2 || loaded[d] === "1") : [0, 1];
-  return <WaveStack decks={decks} />;
+  return <WaveStack decks={decks} fill />;
 }
 
+/** Each deck is a part of its own here, so all four are shown in full; folding one makes room. */
 function DeckUnit({ deck }: { deck: number }) {
-  const four = useApp((s) => (s.settings?.decks ?? 2) > 2);
-  return <Deck deck={deck} compact={four} />;
+  return <Deck deck={deck} />;
 }
 
 function MixerUnit() {

@@ -106,7 +106,7 @@ function Tidy({ rows }: { rows: TrackRow[] }) {
                   <input type="checkbox" checked={opts[r.key]} onChange={(e) => setOpts({ ...opts, [r.key]: e.target.checked })} className="mt-0.5 accent-sky-400" data-testid={`tidy-rule-${r.key}`} />
                   <span className="min-w-0">
                     <span className="block text-xs text-zinc-200">{r.label}</span>
-                    <span className="block text-[11px] leading-snug text-zinc-500">{r.about}</span>
+                    <span className="block text-xs leading-snug text-zinc-500">{r.about}</span>
                   </span>
                 </label>
               ))}
@@ -125,7 +125,7 @@ function Tidy({ rows }: { rows: TrackRow[] }) {
                     const r = rowById.get(id);
                     return (
                       <div key={id} className="border-b border-white/[0.04] px-1 py-1.5 last:border-0">
-                        <div className="truncate text-[11px] text-zinc-500" title={r?.path}>
+                        <div className="truncate text-xs text-zinc-500" title={r?.path}>
                           {r ? fileName(r.path) : null}
                         </div>
                         {list.map((c) => (
@@ -144,7 +144,7 @@ function Tidy({ rows }: { rows: TrackRow[] }) {
                       </div>
                     );
                   })}
-                  {changes.length > SHOWN && <p className="p-2 text-center text-[11px] text-zinc-500">and {plural(changes.length - SHOWN, "more change")}, applied the same way.</p>}
+                  {changes.length > SHOWN && <p className="p-2 text-center text-xs text-zinc-500">and {plural(changes.length - SHOWN, "more change")}, applied the same way.</p>}
                 </div>
               )}
             </div>

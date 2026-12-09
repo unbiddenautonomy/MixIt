@@ -36,6 +36,9 @@ pub fn run() {
         .manage(state)
         .on_window_event(windows::on_window_event)
         .setup(|app| {
+            if let Some(main) = app.get_webview_window("main") {
+                windows::fit_to_screen(&main);
+            }
             telemetry::spawn(app.handle().clone());
             midi::spawn(app.handle().clone());
             let _ = app.state::<state::AppState>().session();

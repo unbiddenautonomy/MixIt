@@ -67,7 +67,7 @@ function Bar() {
         <Cover trackId={track.id} has={track.hasArt} title={track.title} artist={track.artist} size={28} rounded="rounded" />
         <div className="min-w-0">
           <div className="truncate text-[12px] font-medium text-zinc-100">{track.title}</div>
-          <div className="truncate text-[11px] text-zinc-500">
+          <div className="truncate text-xs text-zinc-500">
             {track.artist}
             <span className="ml-1.5 text-zinc-600">· preview, {heard === "headphones" ? "in your headphones" : "on the speakers"}</span>
           </div>
@@ -80,7 +80,7 @@ function Bar() {
                 type="button"
                 onClick={() => seekPreview(s.start)}
                 title={`Jump to ${s.label.toLowerCase()} (${clock(s.start)})`}
-                className="hidden h-6 items-center gap-1 rounded-md border border-white/[0.06] px-1.5 text-[11px] text-zinc-400 hover:text-zinc-100 xl:flex"
+                className="hidden h-6 items-center gap-1 rounded-md border border-white/[0.06] px-1.5 text-xs text-zinc-400 hover:text-zinc-100 xl:flex"
               >
                 <span className="size-1.5 rounded-full" style={{ background: SECTION_COLORS[s.label] ?? "#52525b" }} />
                 {s.label}
@@ -98,7 +98,7 @@ function Bar() {
                   : "In time with the decks is on, but this track plays at its own speed: its tempo is too far from the music playing (more than 16%), or it has no beat grid yet."
                 : "Play in time with the decks: match its tempo and line its bars up with the music playing, to hear how the two would sound mixed."
             }
-            className={clsx("flex h-7 items-center gap-1 rounded-md border px-1.5 text-[11px]", sync ? "border-sky-400/40 bg-sky-400/10 text-sky-200" : "border-white/[0.06] text-zinc-400 hover:text-zinc-100")}
+            className={clsx("flex h-7 items-center gap-1 rounded-md border px-1.5 text-xs", sync ? "border-sky-400/40 bg-sky-400/10 text-sky-200" : "border-white/[0.06] text-zinc-400 hover:text-zinc-100")}
             data-testid="preview-sync"
           >
             <Link2 size={12} />
@@ -131,7 +131,7 @@ function Bar() {
               type="button"
               onClick={() => void loadHere(i)}
               title={`Load on deck ${l}, starting where you are listening`}
-              className="h-7 rounded-md border border-white/[0.06] px-2 text-[11px] font-semibold text-zinc-300 hover:bg-white/[0.06] hover:text-zinc-50"
+              className="h-7 rounded-md border border-white/[0.06] px-2 text-xs font-semibold text-zinc-300 hover:bg-white/[0.06] hover:text-zinc-50"
             >
               {l}
             </button>
@@ -250,7 +250,7 @@ export function PreviewButton({ row, className }: { row: import("../../backend/t
         togglePreview(row);
       }}
       className={clsx(
-        "flex size-5 shrink-0 items-center justify-center rounded-full transition-opacity",
+        "flex size-6 shrink-0 items-center justify-center rounded-full transition-opacity",
         on ? "bg-[var(--accent)] text-zinc-950 opacity-100" : current ? "bg-zinc-700 text-zinc-100 opacity-100" : "bg-white/10 text-zinc-200 opacity-0 hover:bg-white/20 group-hover:opacity-100 focus-visible:opacity-100",
         className,
       )}

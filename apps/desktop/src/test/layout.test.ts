@@ -61,7 +61,7 @@ describe("layout presets", () => {
     expect(builtInName("p123")).toBeNull();
   });
 
-  it("the laptop layout fits 13-inch and 15-inch laptops, and never folds the decks or mixer to do it", () => {
+  it("the laptop layout fits 13-inch and 15-inch laptops, and never folds the decks to do it", () => {
     // The area under the top bar, as the app gives it to the layout (measured in the browser).
     const area = (w: number, h: number) => ({ w: w - 16, h: h - 112 });
     for (const [w, h] of [
@@ -79,10 +79,11 @@ describe("layout presets", () => {
           expect(check(l, e), what).toEqual([]);
           const fit = fitTree(l.windows[0].pages.mix, size, e);
           expect(fit.scroll, what).toBe(false);
-          for (const u of ["deck.A", "deck.B", "mixer"] as UnitId[]) expect(fit.autoFolded.has(u), `${what}: ${u}`).toBe(false);
-          // Today's parts already fit the two target laptops with two decks and nothing folded.
-          // (The rebuilt mixer and deck strip will make 1280×800 fit too.)
-          if (decks === 2 && w >= 1470) expect([...fit.autoFolded], what).toEqual([]);
+          for (const u of ["deck.A", "deck.B"] as UnitId[]) expect(fit.autoFolded.has(u), `${what}: ${u}`).toBe(false);
+          // Two decks fit every one of these laptops with nothing folded. Four decks in full
+          // need 1354 px across (1474 in Pro), so below that the four-channel mixer folds.
+          if (decks === 2) expect([...fit.autoFolded], what).toEqual([]);
+          else expect(fit.autoFolded.has("mixer"), what).toBe(size.w < (mode === "pro" ? 1474 : 1354));
         }
   });
 
@@ -92,6 +93,10 @@ describe("layout presets", () => {
     expect(l.windows.map((w) => w.screen?.name)).toEqual([laptopScreen.name, dell.name]);
     expect(where(l, "mixer")).toEqual(["main/mix"]);
     expect(where(l, "library")).toEqual(["w2/library"]);
+    // The tools you play stay with the decks; track details go with the library.
+    for (const u of ["tool.pads", "tool.steps", "tool.effects", "tool.mic", "tool.record"] as UnitId[]) expect(where(l, u), u).toEqual(["main/mix"]);
+    expect(where(l, "details")).toEqual(["w2/library"]);
+    expect(where(presetFor(two, { kind: "prepare" }), "tool.pads")).toEqual(["w2/library"]);
     const picked = presetFor(two, { performance: refOf(two.screens, dell) });
     expect(picked.windows.map((w) => w.screen?.name)).toEqual([dell.name, laptopScreen.name]);
   });
@@ -198,8 +203,9 @@ describe("layout operations", () => {
     const stacks = stacksOf(findWin(docked, MAIN)!.pages.mix);
     const i = stacks.findIndex((s) => s.units[0].unit === "tool.pads");
     expect(stacks[i + 1].units[0].unit).toBe("library");
-    // Arrange under the mixer would make the deck row taller than a 15-inch screen.
-    const r = placeUnit(l, e, "arrange", { win: MAIN, page: "mix", unit: "mixer" }, "below");
+    // Arrange beside deck A would make the deck row wider than a 13-inch screen.
+    const small = env({ sizes: { [MAIN]: { w: 1280, h: 800 } } });
+    const r = placeUnit(presetFor(small), small, "arrange", { win: MAIN, page: "mix", unit: "deck.A" }, "left");
     expect(isRefusal(r) ? r.reason : "placed").toMatch(/room/);
     expect(isRefusal(placeUnit(l, e, "deck.A", { win: MAIN, page: "library", unit: "library" }, "left"))).toBe(true);
   });
@@ -221,7 +227,7 @@ describe("layout operations", () => {
     if (mix?.kind !== "split") throw new Error("expected a split");
     const usable = 956 - 2 * 4;
     expect(mix.sizes[0] * usable).toBeGreaterThanOrEqual(60 - 1e-6);
-    expect(mix.sizes[1] * usable).toBeGreaterThanOrEqual(260 - 1e-6);
+    expect(mix.sizes[1] * usable).toBeGreaterThanOrEqual(218 - 1e-6);
   });
 
   it("the main window can show a page whose units are elsewhere; a part window can't", () => {
@@ -246,8 +252,8 @@ describe("layout operations", () => {
     const l = ok(send(presetFor(two), two, "arrange", "w2", "arrange"), two);
     expect(where(l, "arrange")).toEqual(["w2/arrange"]);
     // Within one window a unit can sit on several pages; moving it to another page there keeps the rest.
-    const m = ok(send(presetFor(two), two, "tool.mic", "w2", "arrange"), two);
-    expect(where(m, "tool.mic")).toEqual(["w2/library", "w2/arrange"]);
+    const m = ok(send(presetFor(two), two, "details", "w2", "arrange"), two);
+    expect(where(m, "details")).toEqual(["w2/library", "w2/arrange"]);
   });
 
   it("follows a window the person drags to another screen", () => {
@@ -336,20 +342,20 @@ describe("fitting a window", () => {
   it("folds the side column before the decks when a window is too narrow", () => {
     const e = env();
     const mix = presetFor(e).windows[0].pages.mix!;
-    const fit = fitTree(mix, { w: 700, h: 900 }, e);
+    const fit = fitTree(mix, { w: 760, h: 900 }, e);
     // Both rows are too wide: the side column and the mixer fold, the decks and library stay open.
     expect([...fit.autoFolded].sort()).toEqual(["details", "mixer"]);
     expect(fit.scroll).toBe(false);
-    // 960 px fits two decks as they are; four decks make the mixer wider, and only that row gives way.
-    expect([...fitTree(mix, { w: 960, h: 900 }, e).autoFolded]).toEqual([]);
+    // 1120 px fits two decks as they are; four decks make the mixer wider, and only that row gives way.
+    expect([...fitTree(mix, { w: 1120, h: 900 }, e).autoFolded]).toEqual([]);
     const four = env({ decks: 4 });
-    expect([...fitTree(presetFor(four).windows[0].pages.mix!, { w: 960, h: 1200 }, four).autoFolded]).toEqual(["mixer"]);
+    expect([...fitTree(presetFor(four).windows[0].pages.mix!, { w: 1120, h: 900 }, four).autoFolded]).toEqual(["mixer"]);
   });
 
   it("never folds a unit the person opened from its bar, even if the window has to scroll", () => {
-    const e = env();
+    const e = env({ mode: "pro" });
     const mix = presetFor(e).windows[0].pages.mix!;
-    const small = { w: 1264, h: 500 };
+    const small = { w: 1264, h: 400 };
     expect(fitTree(mix, small, e).autoFolded.has("waves")).toBe(true);
     const kept = fitTree(mix, small, e, undefined, new Set<UnitId>(["waves"]));
     expect(kept.autoFolded.has("waves")).toBe(false);

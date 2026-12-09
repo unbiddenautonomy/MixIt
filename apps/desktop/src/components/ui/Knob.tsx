@@ -21,6 +21,8 @@ export interface KnobProps {
   readout?: (v: number) => string;
   killed?: boolean;
   className?: string;
+  /** Leave the name off under the knob, for a part that draws its own (it still names the knob for screen readers and the bubble). */
+  hideLabel?: boolean;
 }
 
 const START = -135;
@@ -43,7 +45,7 @@ export function bubbleText(label: string | undefined, text: string) {
   return label && !text.toLowerCase().startsWith(label.toLowerCase()) ? `${label}: ${text}` : text;
 }
 
-export function Knob({ value, min, max, def, onChange, label, size = 40, color = "var(--accent)", bipolar, format, readout, killed, className }: KnobProps) {
+export function Knob({ value, min, max, def, onChange, label, size = 40, color = "var(--accent)", bipolar, format, readout, killed, className, hideLabel }: KnobProps) {
   const d = def ?? (bipolar ? (min + max) / 2 : min);
   const mode = useApp((s) => (s.settings?.knobDrag ?? "linear") as KnobDragMode);
   const { ref, handlers, busy } = useValueDrag({ value, min, max, def: d, bipolar, onChange, knob: { size, mode } });
@@ -90,10 +92,10 @@ export function Knob({ value, min, max, def, onChange, label, size = 40, color =
         </svg>
       </div>
       <ValueBubble anchor={anchor.current} show={busy} text={bubbleText(label, (readout ?? format)?.(value) ?? defaultReadout(norm(value), !!bipolar))} />
-      {label && (
-        <div className="text-center text-[11px] font-medium uppercase leading-none tracking-wide text-zinc-400">
+      {label && !hideLabel && (
+        <div className="text-center text-xs font-medium uppercase leading-none tracking-wide text-zinc-400">
           {label}
-          {format && <div className="mt-0.5 font-mono text-[11px] normal-case tracking-normal text-zinc-500">{format(value)}</div>}
+          {format && <div className="mt-0.5 font-mono text-xs normal-case tracking-normal text-zinc-400">{format(value)}</div>}
         </div>
       )}
     </div>

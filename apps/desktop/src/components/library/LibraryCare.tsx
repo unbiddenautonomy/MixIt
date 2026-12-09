@@ -92,7 +92,7 @@ function Section({ icon, title, count, children, actions }: { icon: React.ReactN
       <div className="flex items-center gap-2">
         <span className="text-zinc-400">{icon}</span>
         <h3 className="text-[13px] font-semibold text-zinc-100">{title}</h3>
-        {count != null && <span className={clsx("rounded-full px-1.5 font-mono text-[11px]", count ? "bg-amber-400/15 text-amber-300" : "bg-emerald-400/10 text-emerald-300")}>{count}</span>}
+        {count != null && <span className={clsx("rounded-full px-1.5 font-mono text-xs", count ? "bg-amber-400/15 text-amber-300" : "bg-emerald-400/10 text-emerald-300")}>{count}</span>}
         <div className="ml-auto flex gap-1.5">{actions}</div>
       </div>
       {children}
@@ -181,7 +181,7 @@ function Missing({ rows }: { rows: TrackRow[] | null }) {
                   <div className="truncate text-[12px] text-zinc-100">
                     {t.title} <span className="text-zinc-500">· {t.artist}</span>
                   </div>
-                  <div className="truncate font-mono text-[11px] text-zinc-500" title={t.path}>
+                  <div className="truncate font-mono text-xs text-zinc-500" title={t.path}>
                     {t.path}
                   </div>
                 </div>
@@ -249,13 +249,13 @@ function Duplicates({ groups }: { groups: TrackRow[][] | null }) {
                 <div className="flex items-center gap-2 text-[12px] text-zinc-100">
                   <span className="truncate font-medium">{g[0].title}</span>
                   <span className="truncate text-zinc-500">{g[0].artist}</span>
-                  <span className="font-mono text-[11px] text-zinc-500">{clock(g[0].duration)}</span>
+                  <span className="font-mono text-xs text-zinc-500">{clock(g[0].duration)}</span>
                   <Btn size="sm" className="ml-auto" onClick={() => merge([g])}>
                     Keep one, fold the rest
                   </Btn>
                 </div>
                 {g.map((t) => (
-                  <label key={t.id} className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-[11px] hover:bg-white/[0.03]">
+                  <label key={t.id} className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-xs hover:bg-white/[0.03]">
                     <input type="radio" name={`keep-${keyOf(g)}`} checked={k === t.id} onChange={() => setKeep((s) => ({ ...s, [keyOf(g)]: t.id }))} className="accent-[var(--accent)]" />
                     <span className={clsx("min-w-0 flex-1 truncate font-mono", t.missing ? "text-red-300/70 line-through" : "text-zinc-400")} title={t.path}>
                       {t.path}
@@ -264,7 +264,7 @@ function Duplicates({ groups }: { groups: TrackRow[][] | null }) {
                       <Star size={10} /> {t.rating}
                     </span>
                     <span className="w-16 text-right text-zinc-500">{plural(t.playCount, "play")}</span>
-                    {k === t.id && <span className="rounded bg-emerald-400/15 px-1 text-[11px] text-emerald-300">keep</span>}
+                    {k === t.id && <span className="rounded bg-emerald-400/15 px-1 text-xs text-emerald-300">keep</span>}
                   </label>
                 ))}
               </div>

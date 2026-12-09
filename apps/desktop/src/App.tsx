@@ -11,12 +11,12 @@ import { toast, Toaster } from "sonner";
 import { getBackend, isTauri } from "./backend";
 import { Arrange } from "./components/arrange/Arrange";
 import { AutomixDialog } from "./components/arrange/AutomixDialog";
-import { Deck } from "./components/deck/Deck";
-import { WaveStack } from "./components/deck/WaveStack";
+import { Deck, DeckStrip } from "./components/deck/Deck";
+import { WaveStack, WAVES_MIN_PX } from "./components/deck/WaveStack";
 import { refreshCare, refreshRows, refreshSessions, refreshStats, refreshTags } from "./components/library/data";
 import { Library } from "./components/library/Library";
 import { GuidePanel } from "./components/guide/GuidePanel";
-import { Mixer } from "./components/mixer/Mixer";
+import { Crossfader, FoldedMixer, Mixer } from "./components/mixer/Mixer";
 import { StudioPanel } from "./components/studio/StudioPanel";
 import { CommandPalette } from "./components/shell/CommandPalette";
 import { DialogHost } from "./components/shell/Dialogs";
@@ -48,7 +48,7 @@ import { installKeyboard, menuKeys } from "./lib/keyboard";
 import { installMacMenu, MENU_ONLY } from "./lib/macMenu";
 import { platform } from "./lib/platform";
 import { useTheme } from "./lib/theme";
-import { useApp } from "./store/app";
+import { showDeckInFull, useApp } from "./store/app";
 import { useLibrary } from "./store/library";
 import { useTelemetry } from "./store/telemetry";
 import { layoutDo, useLayout } from "./store/layout";
@@ -216,7 +216,7 @@ export function App() {
       <div className="app-root flex h-full flex-col bg-zinc-950 text-zinc-200">
         <TopBar />
         <div className="flex min-h-0 flex-1">
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 p-2">
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 p-1.5">
             {newLayout ? (
               <>
                 <LayoutWindow />
@@ -224,7 +224,7 @@ export function App() {
             ) : (
               <>
                 {workspace === "mix" && <MixView />}
-                {workspace === "library" && <Library full />}
+                {workspace === "library" && <LibraryView />}
                 {workspace === "arrange" && <Arrange />}
               </>
             )}
@@ -319,47 +319,62 @@ function PartWindow({ part, theme }: { part: Part; theme: string }) {
   );
 }
 
+/**
+ * The Mix screen: waveforms, the decks either side of the mixer, and the library. The deck
+ * row keeps one height on every window, so the waveforms and the library share whatever
+ * height the window has (the library three parts to the waveforms' one, until someone drags
+ * the handle between them).
+ */
 function MixView() {
   const count = useApp((s) => s.settings?.decks ?? 2);
+  const decks = useShownDecks();
   const libraryHeight = useApp((s) => s.libraryHeight);
   // The library and the tools panel may be on other screens.
   const libraryAway = useScreens((s) => !!s.placement.library);
   const toolsAway = useScreens((s) => !!s.placement.tools);
   const full = useApp((s) => s.toolSize === "full") && !toolsAway;
-  const loaded = useApp((s) => s.decks.map((d) => (d ? 1 : 0)).join(""));
   const four = count > 2;
-  // Empty C and D lanes would only take space from the library.
-  const decks = four ? [0, 1, 2, 3].filter((d) => d < 2 || loaded[d] === "1") : [0, 1];
+  // Four decks: one deck in full on each side, the other a strip under it; a click on the
+  // strip's letter swaps them, and the mixer's channel follows.
+  const fullDecks = useApp((s) => s.fullDecks);
+  const [left, right] = four ? fullDecks : [0, 1];
+  // A DJ controller has its own mixer, so the screen's folds away and the decks get its room.
+  const controller = useApp((s) => !!s.settings?.controllerConnected);
+  const mixerOpen = useApp((s) => s.mixerOpen);
+  const folded = controller && !mixerOpen;
   // With the tools panel on the whole screen the decks and library step aside, but the
   // waveforms of what is playing always stay in view.
   if (full) {
     return (
       <>
-        <WaveStack decks={decks} />
-        <div className="flex min-h-0 flex-1 gap-2">
+        <WaveStack decks={decks} fill />
+        <div className="flex min-h-0 flex-[3_1_0px] gap-2">
           <ToolPanel />
         </div>
       </>
     );
   }
+  const below = !(libraryAway && toolsAway);
   return (
     <>
-      <WaveStack decks={decks} />
-      <div className="flex min-h-0 shrink-0 gap-2">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <Deck deck={0} compact={four} />
-          {four && <Deck deck={2} compact />}
+      {/* With the library on another screen the waveforms grow and the tools take the row
+          under the decks, across the whole width. */}
+      <WaveStack decks={decks} fill={!below || libraryHeight != null} basis={libraryAway ? 160 : undefined} />
+      <div className="flex min-h-0 shrink-0 gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <Deck deck={left} />
+          {four && <DeckStrip deck={stripOf(left)} onOpen={() => showDeckInFull(stripOf(left))} />}
         </div>
-        <Mixer count={count} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <Deck deck={1} compact={four} />
-          {four && <Deck deck={3} compact />}
+        {folded ? <FoldedMixer onOpen={() => useApp.getState().set({ mixerOpen: true })} /> : <Mixer count={count} shown={[left, right]} onFold={controller ? () => useApp.getState().set({ mixerOpen: false }) : undefined} />}
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <Deck deck={right} />
+          {four && <DeckStrip deck={stripOf(right)} onOpen={() => showDeckInFull(stripOf(right))} />}
         </div>
       </div>
-      {!(libraryAway && toolsAway) && (
+      {below && (
         <>
           <Splitter />
-          <div className="flex min-h-[140px] gap-2" style={{ height: libraryHeight, flex: "1 1 auto" }}>
+          <div className="flex min-h-[120px] gap-2" style={libraryHeight != null ? { flex: `0 1 ${libraryHeight}px` } : libraryAway ? { flex: "1 1 196px" } : { flex: "3 1 240px" }} data-testid="library-row">
             {!libraryAway && (
               <div className="flex min-w-0 flex-1 flex-col">
                 <Library movable />
@@ -373,20 +388,81 @@ function MixView() {
   );
 }
 
-/** Drag to resize the library under the decks. */
+/** The deck that shares a side with this one: A with C, B with D. */
+const stripOf = (deck: number) => (deck % 2 === 0 ? 2 - deck : 4 - deck);
+
+/** The decks shown: A and B, and C and D once something is loaded on them. */
+function useShownDecks(): number[] {
+  const count = useApp((s) => s.settings?.decks ?? 2);
+  const loaded = useApp((s) => s.decks.map((d) => (d ? 1 : 0)).join(""));
+  return count > 2 ? [0, 1, 2, 3].filter((d) => d < 2 || loaded[d] === "1") : [0, 1];
+}
+
+/**
+ * The Library screen: the list gets the room, but what is playing stays in view. The
+ * waveforms at their smallest, then a slim strip per deck (play, cue, title, key, tempo,
+ * time left) with the crossfader between them, so choosing the next track never hides
+ * the one playing.
+ */
+function LibraryView() {
+  const decks = useShownDecks();
+  const toMix = () => useApp.getState().set({ workspace: "mix" });
+  const left = decks.filter((d) => d % 2 === 0);
+  const right = decks.filter((d) => d % 2 === 1);
+  return (
+    <>
+      <WaveStack decks={decks} small />
+      <div className="flex shrink-0 gap-1.5" data-testid="deck-strips">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {left.map((d) => (
+            <DeckStrip key={d} deck={d} onOpen={toMix} />
+          ))}
+        </div>
+        <div className="flex h-11 w-[240px] shrink-0 items-center rounded-xl border border-white/[0.06] bg-zinc-900/60 px-2">
+          <Crossfader length={168} />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {right.map((d) => (
+            <DeckStrip key={d} deck={d} onOpen={toMix} />
+          ))}
+        </div>
+      </div>
+      <Library full />
+    </>
+  );
+}
+
+/**
+ * The handle between the decks and the library: drag it to trade height between the
+ * waveforms and the library. A double-click goes back to sharing it automatically.
+ */
 function Splitter() {
-  const start = useRef<{ y: number; h: number } | null>(null);
+  const start = useRef<{ y: number; h: number; max: number } | null>(null);
   const down = (e: PointerEvent) => {
-    start.current = { y: e.clientY, h: useApp.getState().libraryHeight };
+    const row = document.querySelector<HTMLElement>('[data-testid="library-row"]');
+    const waves = document.querySelector<HTMLElement>("[data-waves]");
+    if (!row || !waves) return;
+    const h = row.getBoundingClientRect().height;
+    // The waveforms never get smaller than their smallest.
+    const min = parseFloat(getComputedStyle(waves).minHeight) || WAVES_MIN_PX;
+    start.current = { y: e.clientY, h, max: h + waves.getBoundingClientRect().height - min };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent) => {
-    if (!start.current) return;
-    const h = Math.max(140, Math.min(window.innerHeight - 200, start.current.h - (e.clientY - start.current.y)));
-    useApp.getState().set({ libraryHeight: h });
+    const s = start.current;
+    if (!s) return;
+    const h = Math.max(120, Math.min(s.max, s.h - (e.clientY - s.y)));
+    useApp.getState().set({ libraryHeight: Math.round(h) });
   };
   return (
-    <div className="group -my-1 flex h-2 shrink-0 cursor-row-resize items-center justify-center" onPointerDown={down} onPointerMove={move} onPointerUp={() => (start.current = null)}>
+    <div
+      className="group -my-1 flex h-2 shrink-0 cursor-row-resize items-center justify-center"
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={() => (start.current = null)}
+      onDoubleClick={() => useApp.getState().set({ libraryHeight: null })}
+      title="Drag to give the waveforms or the library more room. Double-click to share it again."
+    >
       <div className="h-0.5 w-12 rounded-full bg-white/10 group-hover:bg-white/30" />
     </div>
   );

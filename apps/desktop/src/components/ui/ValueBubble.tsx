@@ -15,7 +15,7 @@ export function ValueBubble({ anchor, text, show }: { anchor: HTMLElement | null
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed z-[100] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border border-white/15 bg-zinc-950/95 px-1.5 py-0.5 font-mono text-[11px] leading-tight text-zinc-100 shadow-lg"
+      className="pointer-events-none fixed z-[100] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border border-white/15 bg-zinc-950/95 px-1.5 py-0.5 font-mono text-xs leading-tight text-zinc-100 shadow-lg"
       style={{ left: Math.max(24, Math.min(window.innerWidth - 24, at.x)), top: Math.max(22, at.y - 6) }}
     >
       {text}

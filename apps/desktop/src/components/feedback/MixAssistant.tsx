@@ -111,7 +111,7 @@ export function AssistantButton() {
         <Popover.Trigger asChild>
           <Btn size="sm" tone="ghost" active={open} aria-label="Mix assistant">
             <Stethoscope size={14} />
-            {open && problems > 0 && <span className="rounded-full bg-red-500 px-1 text-[11px] font-bold leading-[14px] text-white">{problems}</span>}
+            {open && problems > 0 && <span className="rounded-full bg-red-500 px-1 text-xs font-bold leading-[14px] text-white">{problems}</span>}
           </Btn>
         </Popover.Trigger>
       </Ctl>
@@ -154,7 +154,7 @@ function AssistantPanel() {
       </div>
       <div className="flex items-center gap-2 border-b border-white/[0.06] px-3 py-2">
         <span className="text-zinc-400">Loudness target</span>
-        <select value={targetId} onChange={(e) => useStudio.getState().set({ target: e.target.value })} className="h-6 rounded-md border border-white/10 bg-zinc-900 px-1 text-[11px] text-zinc-200 outline-none" aria-label="Loudness target">
+        <select value={targetId} onChange={(e) => useStudio.getState().set({ target: e.target.value })} className="h-6 rounded-md border border-white/10 bg-zinc-900 px-1 text-xs text-zinc-200 outline-none" aria-label="Loudness target">
           {LOUDNESS_TARGETS.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name} ({t.lufs} LUFS)

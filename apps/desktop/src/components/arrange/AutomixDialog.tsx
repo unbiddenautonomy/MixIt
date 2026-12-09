@@ -84,7 +84,7 @@ export function AutomixDialog() {
           </div>
           <div className="grid min-h-0 flex-1 grid-cols-[1fr_280px] overflow-hidden">
             <div className="min-h-0 overflow-y-auto border-r border-white/[0.06] p-3">
-              <div className="mb-2 flex items-center justify-between text-[11px] text-zinc-400">
+              <div className="mb-2 flex items-center justify-between text-xs text-zinc-400">
                 <span>
                   {analysed.length} of {tracks.length} tracks ready
                 </span>
@@ -93,12 +93,12 @@ export function AutomixDialog() {
               {tracks.length === 0 && <p className="p-6 text-center text-sm text-zinc-500">Select tracks in the library (or right-click a playlist) and open Automix again.</p>}
               {tracks.map((t, i) => (
                 <div key={t.id} className="flex items-center gap-2 rounded-md px-2 py-1 text-xs hover:bg-white/[0.04]">
-                  <span className="w-5 text-right font-mono text-[11px] text-zinc-600">{i + 1}</span>
+                  <span className="w-5 text-right font-mono text-xs text-zinc-600">{i + 1}</span>
                   <span className={`min-w-0 flex-1 truncate ${t.analysis === "done" ? "text-zinc-200" : "text-zinc-600"}`}>
                     {t.title} <span className="text-zinc-500">· {t.artist}</span>
                   </span>
-                  <span className="font-mono text-[11px] text-zinc-400">{fmtBpm(t.bpm)}</span>
-                  <span className="w-8 font-mono text-[11px] text-zinc-400">{keyLabel(t.key, notation)}</span>
+                  <span className="font-mono text-xs text-zinc-400">{fmtBpm(t.bpm)}</span>
+                  <span className="w-8 font-mono text-xs text-zinc-400">{keyLabel(t.key, notation)}</span>
                   <button type="button" className="text-zinc-600 hover:text-zinc-200" onClick={() => setTracks(tracks.filter((x) => x.id !== t.id))} aria-label="Remove">
                     ×
                   </button>
@@ -178,9 +178,9 @@ export function AutomixDialog() {
 function Label({ text, hint, children }: { text: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{text}</div>
+      <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{text}</div>
       {children}
-      {hint && <div className="text-[11px] leading-snug text-zinc-500">{hint}</div>}
+      {hint && <div className="text-xs leading-snug text-zinc-500">{hint}</div>}
     </div>
   );
 }

@@ -116,17 +116,17 @@ function Saved() {
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content align="end" sideOffset={4} className="menu max-w-[20rem]">
-            <DropdownMenu.Label className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Built in</DropdownMenu.Label>
+            <DropdownMenu.Label className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">Built in</DropdownMenu.Label>
             {BUILT_INS.map((b) => (
               <DropdownMenu.Item key={b.id} className="menu-item flex-col items-start gap-0" onSelect={() => applyBuiltIn(b.id)} data-built-in={b.id}>
                 <span>{b.id === "standard" ? "Standard (back to default)" : b.name}</span>
-                <span className="text-[11px] leading-snug text-zinc-500">{b.what}</span>
+                <span className="text-xs leading-snug text-zinc-500">{b.what}</span>
               </DropdownMenu.Item>
             ))}
             {presets.length > 0 && (
               <>
                 <DropdownMenu.Separator className="my-1 h-px bg-white/[0.06]" />
-                <DropdownMenu.Label className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Yours</DropdownMenu.Label>
+                <DropdownMenu.Label className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">Yours</DropdownMenu.Label>
               </>
             )}
             {presets.map((p) => (

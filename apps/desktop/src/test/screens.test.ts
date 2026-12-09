@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutFor, ordered, reconcile, screenAt, screenLabel, setupKey, type Screen } from "../lib/screens";
+import { layoutFor, ordered, reconcile, screenAt, screenLabel, secondScreenOffer, setupKey, type Screen } from "../lib/screens";
 import { changed } from "../lib/windowSync";
 
 const scr = (name: string, x: number, y = 0, width = 1920, height = 1080): Screen => ({ name, x, y, width, height, scale: 1 });
@@ -50,6 +50,25 @@ describe("screens", () => {
     expect(layoutFor(saved, [monitor, laptop], laptop.name)).toEqual({ library: monitor.name });
     expect(layoutFor(saved, [laptop, projector], laptop.name)).toEqual({ tools: projector.name });
     expect(layoutFor(saved, [laptop], laptop.name)).toEqual({});
+  });
+});
+
+describe("a second screen", () => {
+  it("is offered the library once, the biggest screen the main window is not on", () => {
+    expect(secondScreenOffer({}, [], [laptop], laptop.name)).toBeNull();
+    expect(secondScreenOffer({}, [], [laptop, monitor], laptop.name)?.name).toBe(monitor.name);
+    // Three screens: the 4K monitor, not the projector.
+    expect(secondScreenOffer({}, [], [projector, laptop, monitor], laptop.name)?.name).toBe(monitor.name);
+    // The main window moved to the monitor: the laptop's screen is the other one.
+    expect(secondScreenOffer({}, [], [laptop, monitor], monitor.name)?.name).toBe(laptop.name);
+  });
+
+  it("is not asked about again once answered, or once parts were placed for it", () => {
+    const key = setupKey([laptop, monitor]);
+    expect(secondScreenOffer({}, [key], [monitor, laptop], laptop.name)).toBeNull();
+    expect(secondScreenOffer({ [key]: {} }, [], [laptop, monitor], laptop.name)).toBeNull();
+    // A different screen at the club is asked about on its own.
+    expect(secondScreenOffer({ [key]: {} }, [key], [laptop, projector], laptop.name)?.name).toBe(projector.name);
   });
 });
 

@@ -157,7 +157,12 @@ interface AppState {
   projectPath: string | null;
   /** The project has edits that are not saved to a file. */
   projectDirty: boolean;
-  libraryHeight: number;
+  /** The library's height under the decks once someone drags the handle; null shares the height with the waveforms. */
+  libraryHeight: number | null;
+  /** With four decks, the deck shown in full on each side (A or C, B or D); the other is a strip under it. */
+  fullDecks: [number, number];
+  /** With a DJ controller the mixer folds away; this opens it anyway, until the controller goes. */
+  mixerOpen: boolean;
   kit: KitSound[];
   pads: PadInfo[];
   /** The tab the tools panel under the decks shows. */
@@ -202,6 +207,12 @@ export function openTool(tab: ToolTab, toggle = false) {
   const showing = s.workspace === "mix" && s.toolSize !== "closed" && s.toolTab === tab;
   setTools({ toolTab: tab, toolSize: toggle && showing ? "closed" : s.toolSize === "closed" ? "docked" : s.toolSize });
   if (s.workspace !== "mix") s.set({ workspace: "mix" });
+}
+
+/** Shows a deck in full on its side of the mixer; the deck that was there becomes the strip under it. */
+export function showDeckInFull(deck: number) {
+  const [l, r] = useApp.getState().fullDecks;
+  useApp.getState().set({ fullDecks: deck % 2 === 0 ? [deck, r] : [l, deck] });
 }
 
 /** Changes the tools panel and remembers it for next time. */
@@ -268,11 +279,14 @@ export const useApp = create<AppState>((set) => ({
   project: null,
   projectPath: null,
   projectDirty: false,
-  libraryHeight: 320,
+  libraryHeight: null,
+  fullDecks: [0, 1],
+  mixerOpen: false,
   kit: [],
   pads: [],
   toolTab: savedTool("tab", TOOL_TABS, "pads"),
-  toolSize: savedTool("size", TOOL_SIZES, "docked"),
+  // Tucked away at first, so the list of tracks has the width; remembered once opened.
+  toolSize: savedTool("size", TOOL_SIZES, "closed"),
   padTabs: ["cues", "cues", "cues", "cues"],
   guideOpen: false,
 

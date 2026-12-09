@@ -44,6 +44,7 @@ export const CONCEPTS: Concept[] = [
     summary: "A deck is a player for one track. You need at least two to mix.",
     body: [
       "Each deck has its own play button, tempo, cues and loops, and shows its track as a waveform. Decks A and B sit left and right of the mixer; in Pro you can turn on C and D for more layers.",
+      "With four decks, C sits under A and D under B as a slim strip with play, cue, its track and time left, and the mixer gets a volume and headphone button for each. Press a strip's letter to show that deck in full; the one it replaces becomes the strip.",
       "Load a track by double-clicking it in the library (it goes to the highlighted deck) or by dragging it onto a deck.",
     ],
     controls: ["deck.A.play", "deck.A.cue", "deck.A.eject"],
@@ -147,7 +148,7 @@ export const CONCEPTS: Concept[] = [
       "Plug a DJ controller in by USB and MixIt connects it by itself within a second; Settings > Controllers shows it. A Pioneer DDJ-FLX4 works straight away: Play, Cue and Sync, the mixer's faders, knobs and filters, the crossfader, the browse knob and Load buttons, the pads in every mode and the jog wheels, with its lights showing what the decks do.",
       "The jog wheels: touch the top and turn it to scratch. Turn the rim (or the top without touching it) to nudge a playing track a little faster or slower until its beats line up with the other deck's. Hold Shift and turn to move quickly through the track; turning the wheel of a stopped deck moves through it a little at a time.",
       "Any other controller can be taught. In Settings > Controllers press Teach controls, click a control on screen, then move the one on your controller that should drive it: a button, a fader, a knob or an endless knob, MixIt works out which. Teach as many as you like and press Done. The jog wheels and Shift are taught there too. What you teach is remembered for that controller, and the list there lets you forget any of it.",
-      "A controller has the mixer's knobs on it, so with the new layout on the mixer folds away while a controller MixIt knows is plugged in, and comes back when you unplug it. MixIt keeps what you fold apart for playing with and without a controller. Settings > Display > DJ controller (or \"I'm using a DJ controller\" in the command palette) says it by hand.",
+      "A controller has the mixer's knobs on it, so the mixer on screen folds to a thin bar while a controller MixIt knows is plugged in, and the decks get its room; press the bar to bring the mixer back, and it comes back by itself when you unplug the controller. MixIt keeps what you fold apart for playing with and without a controller. Settings > Display > DJ controller (or \"I'm using a DJ controller\" in the command palette) says it by hand.",
     ],
   },
   {
@@ -536,7 +537,7 @@ export const CONCEPTS: Concept[] = [
     group: "Your library",
     summary: "Playlists that fill themselves with every track that fits your rules, including ones you add later.",
     body: [
-      "Press the wand beside Playlists and say what you want in plain rules: tempo between 120 and 126, genre contains house, energy at least 6, tag is vocal, never played. The count shows how many tracks match as you go, and you can choose the order (slow to fast, calm first, newest first, shuffled).",
+      "In Pro, press + beside Playlists, choose New smart playlist and say what you want in plain rules: tempo between 120 and 126, genre contains house, energy at least 6, tag is vocal, never played. The count shows how many tracks match as you go, and you can choose the order (slow to fast, calm first, newest first, shuffled).",
       "A smart playlist is a saved search, so it stays up to date by itself. Already typed a search you like? Press the wand next to the search box to keep it. Right-click a smart playlist and choose Edit rules to change it; Edit as search text shows the same rules in the search language.",
     ],
   },

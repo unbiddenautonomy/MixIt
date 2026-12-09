@@ -47,7 +47,7 @@ export function SetFlowToggle() {
       type="button"
       onClick={toggleSetFlow}
       title="Show how the set flows: energy, tempo and how well each track mixes into the next"
-      className={clsx("flex h-7 items-center gap-1 rounded-md border px-2 text-[11px]", open ? "border-sky-400/40 bg-sky-400/10 text-sky-200" : "border-white/[0.08] text-zinc-400 hover:text-zinc-100")}
+      className={clsx("flex h-7 items-center gap-1 rounded-md border px-2 text-xs", open ? "border-sky-400/40 bg-sky-400/10 text-sky-200" : "border-white/[0.08] text-zinc-400 hover:text-zinc-100")}
       data-testid="set-flow-toggle"
     >
       <Activity size={12} /> Flow
@@ -95,7 +95,7 @@ function Flow({ rows, playlistId, editable }: { rows: TrackRow[]; playlistId: nu
 
   return (
     <div className="shrink-0 border-b border-white/[0.06] px-3 py-2" data-testid="set-flow">
-      <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+      <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
         <span className="font-semibold text-zinc-200">Set flow</span>
         <span className="text-zinc-500">
           {plural(n, "track")} · {clock(total)}
@@ -149,7 +149,7 @@ function Flow({ rows, playlistId, editable }: { rows: TrackRow[]; playlistId: nu
           )}
         </div>
       </div>
-      <div className="mt-0.5 flex gap-3 text-[11px] text-zinc-500">
+      <div className="mt-0.5 flex gap-3 text-xs text-zinc-500">
         <span>Bars: energy, coloured by key</span>
         <span>Line: tempo</span>
         <span>Dots: how easily each track mixes into the next. Click a dot for details.</span>
@@ -229,18 +229,18 @@ function Dot({ t, a, b, index, rows, playlistId, editable }: { t: Transition; a:
                 <p className="text-zinc-500">No track in your library fits between these two.</p>
               ) : (
                 <div className="flex flex-col gap-1">
-                  <div className="text-[11px] text-zinc-500">Tracks that mix well with both:</div>
+                  <div className="text-xs text-zinc-500">Tracks that mix well with both:</div>
                   {found.map((f) => (
                     <div key={f.track.id} className="flex items-center gap-2 rounded-md bg-white/[0.03] px-2 py-1">
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-zinc-100">{f.track.title}</div>
-                        <div className="truncate text-[11px] text-zinc-500">
+                        <div className="truncate text-xs text-zinc-500">
                           {f.track.artist} · {fmtBpm(f.track.bpm)} · {f.track.key?.camelot}
                         </div>
                       </div>
                       <span className="size-1.5 rounded-full" style={{ background: GRADE_COLORS[f.into.grade] }} title={`In: ${GRADE_WORDS[f.into.grade]}`} />
                       <span className="size-1.5 rounded-full" style={{ background: GRADE_COLORS[f.out.grade] }} title={`Out: ${GRADE_WORDS[f.out.grade]}`} />
-                      <button type="button" onClick={() => void insert(f.track)} className="rounded px-1.5 py-0.5 text-[11px] text-sky-300 hover:bg-sky-400/15" data-testid="insert-bridge">
+                      <button type="button" onClick={() => void insert(f.track)} className="rounded px-1.5 py-0.5 text-xs text-sky-300 hover:bg-sky-400/15" data-testid="insert-bridge">
                         Insert
                       </button>
                     </div>

@@ -33,7 +33,7 @@ export function MicButton() {
     <Ctl label="Mic" explain="Talk to the crowd over the music, record your own sounds onto a pad, or bring in a turntable or phone." side="bottom">
       <Btn size="sm" tone={enabled && onAir ? "danger" : "ghost"} active={shown} aria-label="Mic" onClick={() => openTool("inputs", true)}>
         {enabled ? <Mic size={14} /> : <MicOff size={14} className="text-zinc-500" />}
-        {enabled && onAir && <span className="text-[11px] font-bold uppercase tracking-wide">On air</span>}
+        {enabled && onAir && <span className="text-xs font-bold uppercase tracking-wide">On air</span>}
         {recording && <Circle size={8} className="animate-pulse text-red-400" fill="currentColor" />}
       </Btn>
     </Ctl>
@@ -160,7 +160,7 @@ function DevicePicker() {
         </label>
       )}
       {status && (
-        <div className="text-[11px] text-zinc-500">
+        <div className="text-xs text-zinc-500">
           {status.device}, {status.sampleRate / 1000} kHz
           <MicLatency extra={status.cleanDelayMs ?? 0} />
           {status.cleaning && <div>Cleaning: {status.cleaning}.</div>}
@@ -189,7 +189,7 @@ function InputLevel() {
       </Ctl>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <LevelBar />
-        <div className={clsx("text-[11px]", peak > 0.9 ? "text-red-300" : "text-zinc-400")}>{hint}</div>
+        <div className={clsx("text-xs", peak > 0.9 ? "text-red-300" : "text-zinc-400")}>{hint}</div>
       </div>
     </div>
   );
@@ -230,7 +230,7 @@ function OnAir() {
           <Knob value={m.level} min={0} max={1} def={0.8} size={28} color={MIC_COLOR} onChange={(v) => setValue("mic.level", v)} label="Volume" />
         </Ctl>
       </div>
-      {m.onAir && <div className="text-[11px] leading-snug text-amber-200/90">Wear headphones or keep the mic away from the speakers, or it will howl.</div>}
+      {m.onAir && <div className="text-xs leading-snug text-amber-200/90">Wear headphones or keep the mic away from the speakers, or it will howl.</div>}
       <div className="flex items-center gap-2">
         <Ctl id="mic.talkover" side="left">
           <label className="flex cursor-pointer items-center gap-2 text-zinc-300">
@@ -238,7 +238,7 @@ function OnAir() {
             Talk-over
           </label>
         </Ctl>
-        <span className="flex-1 text-[11px] text-zinc-500">{m.talkover ? (duck < -1 ? `music down ${-duck} dB` : "music dips while you speak") : "music stays as it is"}</span>
+        <span className="flex-1 text-xs text-zinc-500">{m.talkover ? (duck < -1 ? `music down ${-duck} dB` : "music dips while you speak") : "music stays as it is"}</span>
         {m.talkover && (
           <Ctl id="mic.talkover_depth" side="top">
             <Knob value={m.depth} min={-30} max={0} def={-12} size={24} color="var(--color-zinc-300)" onChange={(v) => setValue("mic.talkover_depth", v)} label="Amount" />
@@ -318,7 +318,7 @@ function MicRecorder() {
         </Btn>
       </Ctl>
       {last && !recording && (
-        <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+        <div className="flex items-center gap-1.5 text-xs text-zinc-400">
           {last.target === "pad" ? <Settings2 size={11} /> : <LibraryIcon size={11} />}
           Last take: {last.seconds.toFixed(1)} s {last.target === "pad" ? `on pad ${last.pad + 1}` : "in the library"}
           <button
@@ -335,43 +335,45 @@ function MicRecorder() {
   );
 }
 
-/** The mic's channel on the mixer, shown while the mic is on. */
+/** The mic's channel on the mixer, shown while the mic is on: on air and talk-over beside its fader. */
 export function MicStrip({ compact }: { compact: boolean }) {
   const enabled = useApp((s) => !!s.settings?.micEnabled);
   const m = useMic();
   const duck = useTelemetry((s) => Math.round(s.t.mic.duckDb));
   if (!enabled) return null;
-  const len = compact ? 84 : 104;
+  const len = 108 - (compact ? 4 : 0);
   return (
-    <div style={{ ["--accent" as string]: MIC_COLOR }} className="mr-1 flex w-[52px] flex-col items-center gap-1.5 rounded-xl bg-black/20 px-1 py-1.5">
-      <button type="button" onClick={() => useMicPanel.open()} className="flex items-center gap-1 text-[11px] font-black uppercase" style={{ color: MIC_COLOR }} aria-label="Mic settings">
-        <Mic size={11} /> Mic
-      </button>
-      <Ctl id="mic.on_air" side="right">
-        <button
-          type="button"
-          onClick={() => setOn("mic.on_air", !m.onAir)}
-          className={clsx("w-11 rounded-md border px-1 py-0.5 text-[11px] font-bold uppercase leading-tight", m.onAir ? "border-transparent bg-red-500 text-white shadow-[0_0_12px_-2px_#ef4444]" : "border-white/10 text-zinc-400 hover:text-zinc-100")}
-          aria-pressed={m.onAir}
-        >
-          {m.onAir ? "On air" : "Off"}
+    <div style={{ ["--accent" as string]: MIC_COLOR }} className="flex shrink-0 items-stretch gap-1 rounded-lg bg-black/20 p-1">
+      <div className="flex w-[60px] flex-col items-stretch justify-between gap-1">
+        <button type="button" onClick={() => useMicPanel.open()} className="flex h-6 items-center justify-center gap-1 rounded-md text-xs font-black uppercase hover:bg-white/[0.06]" style={{ color: MIC_COLOR }} aria-label="Mic settings">
+          <Mic size={12} /> Mic
         </button>
-      </Ctl>
-      <Ctl id="mic.talkover" side="right">
-        <button
-          type="button"
-          onClick={() => setOn("mic.talkover", !m.talkover)}
-          className={clsx("w-11 rounded-md border px-1 py-0.5 text-[11px] font-semibold leading-tight", m.talkover ? "border-white/20 text-zinc-200" : "border-white/10 text-zinc-500")}
-          aria-pressed={m.talkover}
-        >
-          Talk-over
-        </button>
-      </Ctl>
-      <div className={clsx("h-3 font-mono text-[11px]", duck < -1 ? "text-amber-300" : "text-transparent")}>{duck < -1 ? `${duck} dB` : "0"}</div>
-      <div className="mt-auto flex items-end gap-1">
-        <Meter read={(t) => t.mic.peak} height={len} width={3} />
+        <Ctl id="mic.on_air" side="right">
+          <button
+            type="button"
+            onClick={() => setOn("mic.on_air", !m.onAir)}
+            className={clsx("h-7 w-full rounded-md border px-1 text-xs font-bold uppercase", m.onAir ? "border-transparent bg-red-500 text-white shadow-[0_0_12px_-2px_#ef4444]" : "border-white/10 text-zinc-300 hover:text-zinc-100")}
+            aria-pressed={m.onAir}
+          >
+            {m.onAir ? "On air" : "Off"}
+          </button>
+        </Ctl>
+        <Ctl id="mic.talkover" side="right">
+          <button
+            type="button"
+            onClick={() => setOn("mic.talkover", !m.talkover)}
+            className={clsx("h-7 w-full rounded-md border px-1 text-xs font-semibold", m.talkover ? "border-white/25 text-zinc-100" : "border-white/10 text-zinc-400")}
+            aria-pressed={m.talkover}
+            title={duck < -1 ? `Music turned down ${-duck} dB while you talk` : undefined}
+          >
+            {duck < -1 ? `${duck} dB` : "Talk-over"}
+          </button>
+        </Ctl>
+      </div>
+      <div className="flex items-center gap-1">
+        <Meter read={(t) => t.mic.peak} height={len - 16} width={3} />
         <Ctl id="mic.level" side="right">
-          <Fader value={m.level} min={0} max={1} def={0.8} length={len} color={MIC_COLOR} onChange={(v) => setValue("mic.level", v)} label="Mic volume" />
+          <Fader value={m.level} min={0} max={1} def={0.8} length={len} color={MIC_COLOR} onChange={(v) => setValue("mic.level", v)} label="Mic volume" hideLabel />
         </Ctl>
       </div>
     </div>

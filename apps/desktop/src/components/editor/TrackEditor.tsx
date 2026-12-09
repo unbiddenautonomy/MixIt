@@ -103,7 +103,7 @@ function Editor({ deck, info }: { deck: number; info: DeckInfo }) {
   return (
     <>
       <div className="flex items-center gap-3 border-b border-white/[0.06] px-5 py-3">
-        <span className="rounded px-1.5 text-[11px] font-bold text-zinc-950" style={{ background: DECK_COLORS[deck] }}>
+        <span className="rounded px-1.5 text-xs font-bold text-zinc-950" style={{ background: DECK_COLORS[deck] }}>
           {L(deck)}
         </span>
         <Dialog.Title className="min-w-0 truncate text-base font-semibold text-zinc-50">
@@ -134,12 +134,12 @@ function Editor({ deck, info }: { deck: number; info: DeckInfo }) {
           <span className="ml-2 font-mono text-xs tabular-nums text-zinc-300">
             {clock(pos, true)} {d.analysed && bar > 0 && <span className="text-zinc-500">· bar {bar}</span>}
           </span>
-          <span className="ml-3 text-[11px] text-zinc-500">Drag to move through the track. Shift-drag to select a passage (it snaps to beats).</span>
+          <span className="ml-3 text-xs text-zinc-500">Drag to move through the track. Shift-drag to select a passage (it snaps to beats).</span>
           <div className="ml-auto flex items-center gap-0.5 rounded-md bg-black/40 p-0.5 text-zinc-300">
             <button className="rounded p-1 hover:bg-white/10" onClick={() => setZoom((z) => Math.min(ZOOMS.length - 1, z + 1))} title="Zoom out" aria-label="Zoom out">
               <Minus size={12} />
             </button>
-            <span className="w-8 text-center font-mono text-[11px]">{ZOOMS[zoom]}s</span>
+            <span className="w-8 text-center font-mono text-xs">{ZOOMS[zoom]}s</span>
             <button className="rounded p-1 hover:bg-white/10" onClick={() => setZoom((z) => Math.max(0, z - 1))} title="Zoom in" aria-label="Zoom in">
               <Plus size={12} />
             </button>
@@ -257,7 +257,7 @@ function Detail({ deck, d, seconds, sel, setSel }: { deck: number; d: TrackDetai
           g.fillStyle = phrase ? "rgba(244,63,94,0.95)" : isBar ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.2)";
           g.fillRect(bx - (phrase ? 1 : 0.5), 0, phrase ? 2 : 1, H - 14);
           if (isBar && k >= 0) {
-            g.font = "600 11px ui-sans-serif, system-ui";
+            g.font = "600 12px ui-sans-serif, system-ui";
             g.fillText(String(Math.floor(k / d.beatsPerBar) + 1), bx + 3, H - 3);
           }
         }
@@ -270,7 +270,7 @@ function Detail({ deck, d, seconds, sel, setSel }: { deck: number; d: TrackDetai
             g.fillStyle = col;
             g.fillRect(cx - 1, 0, 2, H - 14);
             const label = cu.role === "hot" ? `${(cu.slot ?? 0) + 1}${cu.label ? ` ${cu.label}` : ""}` : cu.label || "Marker";
-            g.font = "700 11px ui-sans-serif, system-ui";
+            g.font = "700 12px ui-sans-serif, system-ui";
             const w = g.measureText(label).width + 8;
             g.beginPath();
             g.roundRect(cx, 0, w, 14, 3);
@@ -351,7 +351,7 @@ function Panel({ title, hint, children }: { title: string; hint?: string; childr
     <section className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
       <div>
         <h3 className="text-[13px] font-semibold text-zinc-100">{title}</h3>
-        {hint && <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{hint}</p>}
+        {hint && <p className="mt-0.5 text-xs leading-snug text-zinc-500">{hint}</p>}
       </div>
       {children}
     </section>
@@ -434,7 +434,7 @@ function GridPanel({ deck, d }: { deck: number; d: TrackDetail }) {
         <Btn size="sm" tone={locked ? "accent" : "default"} onClick={() => edit({ locked: !locked }, locked ? "Grid unlocked" : "Grid locked: re-analysis keeps it")}>
           {locked ? <Lock size={12} /> : <LockOpen size={12} />} {locked ? "Locked" : "Lock grid"}
         </Btn>
-        <span className="text-[11px] text-zinc-500">
+        <span className="text-xs text-zinc-500">
           {d.constantGrid ? "Steady tempo" : "Tempo moves (live drummer)"}
           {d.analysed && ` · confidence ${Math.round(d.tempoConfidence * 100)}%`}
         </span>
@@ -475,7 +475,7 @@ function CuePanel({ deck, d }: { deck: number; d: TrackDetail }) {
           <Plus size={12} /> Add at play head
         </Btn>
       </div>
-      {memory.length === 0 && <p className="text-[11px] text-zinc-500">No markers yet. Add one where the vocal comes in, or where you like to mix out.</p>}
+      {memory.length === 0 && <p className="text-xs text-zinc-500">No markers yet. Add one where the vocal comes in, or where you like to mix out.</p>}
       {memory.map((c) => (
         <MemoryRow key={c.seconds} deck={deck} cue={c} />
       ))}
@@ -505,7 +505,7 @@ function HotRow({ deck, slot, cue, at }: { deck: number; slot: number; cue: CueD
   return (
     <div className={clsx("flex items-center gap-1.5 rounded-md px-1.5 py-0.5", cue ? "bg-white/[0.03]" : "opacity-70")}>
       <button
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-bold text-zinc-950"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-xs font-bold text-zinc-950"
         style={{ background: hex(color) }}
         title={cue ? "Change colour" : `Hot cue ${slot + 1}`}
         onClick={() => cue && save({ color: HOT_CUE_COLORS[(HOT_CUE_COLORS.indexOf(color) + 1) % HOT_CUE_COLORS.length] })}
@@ -515,14 +515,14 @@ function HotRow({ deck, slot, cue, at }: { deck: number; slot: number; cue: CueD
       {cue ? (
         <>
           <LabelInput value={cue.label} placeholder="Name it (Vocal, Drop…)" onSave={(label) => save({ label })} />
-          <span className="font-mono text-[11px] text-zinc-500">
+          <span className="font-mono text-xs text-zinc-500">
             {clock(cue.seconds, true)}
             {cue.loopSeconds ? " loop" : ""}
           </span>
-          <button className="rounded px-1 text-[11px] text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={() => backend().seek(deck, cue.seconds)}>
+          <button className="rounded px-1 text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={() => backend().seek(deck, cue.seconds)}>
             Go
           </button>
-          <button className="rounded px-1 text-[11px] text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={() => save({ seconds: at() })} title="Move it to the play head">
+          <button className="rounded px-1 text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={() => save({ seconds: at() })} title="Move it to the play head">
             Move here
           </button>
           <button className="rounded p-0.5 text-zinc-500 hover:bg-white/10 hover:text-red-300" onClick={() => run(() => backend().deleteHotCue(deck, slot))} aria-label={`Delete hot cue ${slot + 1}`}>
@@ -531,8 +531,8 @@ function HotRow({ deck, slot, cue, at }: { deck: number; slot: number; cue: CueD
         </>
       ) : (
         <>
-          <span className="flex-1 text-[11px] text-zinc-500">Empty</span>
-          <button className="rounded px-1 text-[11px] text-zinc-300 hover:bg-white/10" onClick={() => save({ seconds: at() })}>
+          <span className="flex-1 text-xs text-zinc-500">Empty</span>
+          <button className="rounded px-1 text-xs text-zinc-300 hover:bg-white/10" onClick={() => save({ seconds: at() })}>
             Set at play head
           </button>
         </>
@@ -546,8 +546,8 @@ function MemoryRow({ deck, cue }: { deck: number; cue: CueDto }) {
     <div className="flex items-center gap-1.5 rounded-md bg-white/[0.03] px-1.5 py-0.5">
       <span className="h-3 w-1 rounded-full" style={{ background: hex(cue.color, "#e4e4e7") }} />
       <LabelInput value={cue.label} placeholder="Name" onSave={(label) => run(() => backend().setMemoryCue(deck, cue.seconds, label, cue.color))} />
-      <span className="font-mono text-[11px] text-zinc-500">{clock(cue.seconds, true)}</span>
-      <button className="rounded px-1 text-[11px] text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={() => backend().seek(deck, cue.seconds)}>
+      <span className="font-mono text-xs text-zinc-500">{clock(cue.seconds, true)}</span>
+      <button className="rounded px-1 text-xs text-zinc-400 hover:bg-white/10 hover:text-zinc-100" onClick={() => backend().seek(deck, cue.seconds)}>
         Go
       </button>
       <button className="rounded p-0.5 text-zinc-500 hover:bg-white/10 hover:text-red-300" onClick={() => run(() => backend().deleteMemoryCue(deck, cue.seconds))} aria-label="Delete marker">
@@ -622,7 +622,7 @@ function SelectionPanel({ deck, d, sel, setSel }: { deck: number; d: TrackDetail
           </div>
         </>
       ) : (
-        <p className="text-[11px] text-zinc-500">Nothing selected.</p>
+        <p className="text-xs text-zinc-500">Nothing selected.</p>
       )}
     </Panel>
   );

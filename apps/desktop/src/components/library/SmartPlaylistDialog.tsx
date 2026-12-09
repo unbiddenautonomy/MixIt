@@ -78,11 +78,11 @@ function Editor({ req }: { req: Req }) {
           {asText ? (
             <div className="flex flex-col gap-1">
               <input value={text} onChange={(e) => setText(e.target.value)} aria-label="Search" placeholder="bpm:120-128 key:~8A energy:6+" className="input h-9 font-mono text-[12px]" />
-              <span className="text-[11px] text-zinc-500">The search language: see the ? in the search box for everything it understands.</span>
+              <span className="text-xs text-zinc-500">The search language: see the ? in the search box for everything it understands.</span>
             </div>
           ) : (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Tracks where</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Tracks where</span>
               {smart.rules.map((r, i) => (
                 <RuleRow key={i} rule={r} onChange={(x) => setRule(i, x)} onRemove={() => setSmart((s) => ({ ...s, rules: s.rules.filter((_, j) => j !== i) }))} tags={tags.map((t) => t.name)} first={i === 0} />
               ))}
@@ -92,7 +92,7 @@ function Editor({ req }: { req: Req }) {
               {smart.rest && (
                 <label className="flex items-center gap-2 text-xs">
                   <span className="w-24 shrink-0 text-zinc-500">Also matching</span>
-                  <input value={smart.rest} onChange={(e) => setSmart((s) => ({ ...s, rest: e.target.value }))} className="input h-8 flex-1 font-mono text-[11px]" aria-label="Other search terms" />
+                  <input value={smart.rest} onChange={(e) => setSmart((s) => ({ ...s, rest: e.target.value }))} className="input h-8 flex-1 font-mono text-xs" aria-label="Other search terms" />
                 </label>
               )}
               <label className="flex items-center gap-2 text-xs">
@@ -112,7 +112,7 @@ function Editor({ req }: { req: Req }) {
             <span className="font-medium text-zinc-100" data-testid="smart-count">
               {count == null ? "…" : count === 0 ? "No tracks match yet" : `${plural(count, "track")} match`}
             </span>
-            <code className="min-w-0 flex-1 truncate text-right font-mono text-[11px] text-zinc-500" title={query}>
+            <code className="min-w-0 flex-1 truncate text-right font-mono text-xs text-zinc-500" title={query}>
               {query || "every track"}
             </code>
           </div>
@@ -150,7 +150,7 @@ function RuleRow({ rule, onChange, onRemove, tags, first }: { rule: Rule; onChan
   const listId = `smart-tags-${rule.field}`;
   return (
     <div className="flex flex-wrap items-center gap-1.5" data-testid="smart-rule">
-      <span className="w-8 shrink-0 text-right text-[11px] text-zinc-500">{first ? "" : "and"}</span>
+      <span className="w-8 shrink-0 text-right text-xs text-zinc-500">{first ? "" : "and"}</span>
       <select value={rule.field} onChange={(e) => onChange(newRule(e.target.value as RuleField))} className="input h-8 w-32" aria-label="What to match">
         {FIELD_ORDER.map((f) => (
           <option key={f} value={f}>

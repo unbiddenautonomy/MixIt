@@ -60,7 +60,8 @@ const COMPAT_STYLE: Record<Compat, string> = {
   match: "ring-1 ring-emerald-400/70",
   boost: "ring-1 ring-sky-400/70",
   shift: "",
-  clash: "opacity-60",
+  // Grey instead of its colour: it recedes but still reads (dimming it fell under 4.5:1).
+  clash: "text-zinc-500",
 };
 
 export function bpmFits(a: number | null, ref: number | null): boolean {
@@ -83,14 +84,14 @@ const MATCH: Column = {
         <span className="h-1 w-6 overflow-hidden rounded-full bg-white/10">
           <span className="block h-full rounded-full bg-sky-400" style={{ width: `${Math.round(m * 100)}%` }} />
         </span>
-        <span className="font-mono text-[11px] tabular-nums text-zinc-300">{Math.round(m * 100)}</span>
+        <span className="font-mono text-xs tabular-nums text-zinc-300">{Math.round(m * 100)}</span>
       </span>
     );
   },
 };
 
 const COLUMNS: Column[] = [
-  { key: "n", label: "#", sort: null, width: "36px", align: "right", cell: (_r, c) => <span className="font-mono text-[11px] text-zinc-600">{c.index + 1}</span> },
+  { key: "n", label: "#", sort: null, width: "36px", align: "right", cell: (_r, c) => <span className="font-mono text-xs text-zinc-600">{c.index + 1}</span> },
   { key: "art", label: "Art", sort: null, width: "32px", align: "center", cell: (r) => <Cover trackId={r.id} has={r.hasArt} title={r.title} artist={r.artist} size={22} rounded="rounded" quiet /> },
   {
     key: "title",
@@ -130,7 +131,7 @@ const COLUMNS: Column[] = [
       if (!r.key) return <span className="text-zinc-600">–</span>;
       const compat = c.refKey != null ? compatibility(keyFromIndex(c.refKey), keyFromIndex(r.key.index)) : null;
       return (
-        <span className={clsx("rounded px-1 font-mono text-[11px] font-semibold", compat && COMPAT_STYLE[compat])} style={{ color: inkColor(keyColor(r.key)) }}>
+        <span className={clsx("rounded px-1 font-mono text-xs font-semibold", compat && COMPAT_STYLE[compat])} style={compat === "clash" ? undefined : { color: inkColor(keyColor(r.key)) }}>
           {keyLabel(r.key, c.notation)}
         </span>
       );
@@ -157,7 +158,7 @@ const COLUMNS: Column[] = [
     cell: (r, c) => (
       <span className="flex min-w-0 gap-1 overflow-hidden" title={c.tags[r.id]?.join(", ")}>
         {(c.tags[r.id] ?? []).map((n) => (
-          <span key={n} className="shrink-0 rounded-full px-1.5 text-[11px] leading-4" style={tagStyle(n, null)}>
+          <span key={n} className="shrink-0 rounded-full px-1.5 text-xs leading-4" style={tagStyle(n, null)}>
             {n}
           </span>
         ))}
@@ -166,12 +167,12 @@ const COLUMNS: Column[] = [
   },
   { key: "album", label: "Album", sort: "album", width: "minmax(90px,1fr)", extra: true, cell: (r) => <span className="truncate text-zinc-500">{r.album}</span> },
   { key: "label", label: "Label", sort: "label", width: "minmax(80px,0.8fr)", extra: true, cell: (r) => <span className="truncate text-zinc-500">{r.label}</span> },
-  { key: "year", label: "Year", sort: "year", width: "48px", align: "right", extra: true, cell: (r) => <span className="font-mono text-[11px] text-zinc-500">{r.year ?? ""}</span> },
+  { key: "year", label: "Year", sort: "year", width: "48px", align: "right", extra: true, cell: (r) => <span className="font-mono text-xs text-zinc-500">{r.year ?? ""}</span> },
   { key: "comment", label: "Comment", sort: "comment", width: "minmax(100px,1.2fr)", extra: true, cell: (r) => <span className="truncate text-zinc-500" title={r.comment}>{r.comment}</span> },
-  { key: "played", label: "Last played", sort: "lastPlayed", width: "86px", align: "right", extra: true, cell: (r) => <span className="text-[11px] text-zinc-500">{r.lastPlayed ? new Date(r.lastPlayed * 1000).toLocaleDateString() : "never"}</span> },
-  { key: "lufs", label: "LUFS", sort: "lufs", width: "48px", align: "right", pro: true, cell: (r) => <span className="font-mono text-[11px] text-zinc-500">{r.lufs != null ? r.lufs.toFixed(1) : "–"}</span> },
-  { key: "plays", label: "Plays", sort: "playCount", width: "44px", align: "right", pro: true, cell: (r) => <span className="font-mono text-[11px] text-zinc-500">{r.playCount || ""}</span> },
-  { key: "added", label: "Added", sort: "addedAt", width: "78px", align: "right", pro: true, cell: (r) => <span className="text-[11px] text-zinc-500">{new Date(r.addedAt * 1000).toLocaleDateString()}</span> },
+  { key: "played", label: "Last played", sort: "lastPlayed", width: "86px", align: "right", extra: true, cell: (r) => <span className="text-xs text-zinc-500">{r.lastPlayed ? new Date(r.lastPlayed * 1000).toLocaleDateString() : "never"}</span> },
+  { key: "lufs", label: "LUFS", sort: "lufs", width: "48px", align: "right", pro: true, cell: (r) => <span className="font-mono text-xs text-zinc-500">{r.lufs != null ? r.lufs.toFixed(1) : "–"}</span> },
+  { key: "plays", label: "Plays", sort: "playCount", width: "56px", align: "right", pro: true, cell: (r) => <span className="font-mono text-xs text-zinc-500">{r.playCount || ""}</span> },
+  { key: "added", label: "Added", sort: "addedAt", width: "78px", align: "right", pro: true, cell: (r) => <span className="text-xs text-zinc-500">{new Date(r.addedAt * 1000).toLocaleDateString()}</span> },
 ];
 
 const LEVEL = (c: Column): ColumnLevel => (c.extra ? "extra" : c.pro ? "pro" : "always");
@@ -180,7 +181,7 @@ function ColumnChoices({ pro, Item, Sep }: { pro: boolean; Item: typeof ContextM
   const prefs = useColumns();
   return (
     <>
-      <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Columns</div>
+      <div className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">Columns</div>
       {COLUMNS.filter((c) => c.key !== "title" && c.key !== "n").map((c) => {
         const on = isShown(c.key, LEVEL(c), pro, prefs);
         return (
@@ -268,29 +269,48 @@ function EnergyBar({ v }: { v: number | null }) {
       <span className="h-1.5 w-8 overflow-hidden rounded-full bg-white/10">
         <span className="block h-full rounded-full" style={{ width: `${n * 10}%`, background: `hsl(${120 - n * 12}, 80%, 55%)` }} />
       </span>
-      <span className="font-mono text-[11px] text-zinc-500">{Math.round(n)}</span>
+      <span className="font-mono text-xs text-zinc-500">{Math.round(n)}</span>
     </span>
   );
 }
 
+/**
+ * The rating as one control the size of its cell: a click on a star sets that many, a click
+ * on the rating it already has clears it. Five separate 13 px buttons were too small to hit.
+ */
 function Stars({ track }: { track: TrackRow }) {
+  const rate = async (n: number, toggle = true) => {
+    const rating = toggle && track.rating === n ? 0 : Math.max(0, Math.min(5, n));
+    if (rating === track.rating) return;
+    const row = await editTracksWithUndo([track], { rating }, rating ? `Rate ${track.title} ${rating} stars` : `Clear the rating of ${track.title}`, undefined, false);
+    if (row) useLibrary.setState((s) => ({ rows: s.rows.map((r) => (r.id === row.id ? row : r)) }));
+  };
   return (
-    <span className="flex">
+    <span
+      role="slider"
+      tabIndex={-1}
+      aria-label="Rating"
+      aria-valuemin={0}
+      aria-valuemax={5}
+      aria-valuenow={track.rating}
+      aria-valuetext={track.rating ? `${track.rating} stars` : "No rating"}
+      className="group/stars flex h-6 cursor-pointer items-center gap-px"
+      onClick={(e) => {
+        e.stopPropagation();
+        const r = e.currentTarget.getBoundingClientRect();
+        void rate(Math.ceil(((e.clientX - r.left) / r.width) * 5));
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") void rate(track.rating + 1, false);
+        else if (e.key === "ArrowLeft" || e.key === "ArrowDown") void rate(track.rating - 1, false);
+        else return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      data-testid="rating"
+    >
       {[1, 2, 3, 4, 5].map((n) => (
-        <button
-          key={n}
-          type="button"
-          onClick={async (e) => {
-            e.stopPropagation();
-            const rating = track.rating === n ? 0 : n;
-            const row = await editTracksWithUndo([track], { rating }, rating ? `Rate ${track.title} ${rating} stars` : `Clear the rating of ${track.title}`, undefined, false);
-            if (row) useLibrary.setState((s) => ({ rows: s.rows.map((r) => (r.id === row.id ? row : r)) }));
-          }}
-          className="p-px"
-          aria-label={`${n} stars`}
-        >
-          <Star size={11} className={n <= track.rating ? "fill-amber-400 text-amber-400" : "text-zinc-700 hover:text-zinc-400"} />
-        </button>
+        <Star key={n} size={12} className={n <= track.rating ? "fill-amber-400 text-amber-400" : "text-zinc-600 group-hover/stars:text-zinc-400"} />
       ))}
     </span>
   );
@@ -390,7 +410,7 @@ export function TrackTable() {
         if (s.sort === c.sort) s.set(s.sortDir === 1 ? { sortDir: -1 } : { sort: null, sortDir: 1 });
         else s.set({ sort: c.sort, sortDir: 1 });
       }}
-      className={clsx("flex h-full min-h-6 items-center gap-0.5 truncate px-2 text-[11px] font-semibold uppercase tracking-wider", c.align === "right" && "justify-end", c.align === "center" && "justify-center", sort === c.sort && c.sort ? "text-zinc-200" : "text-zinc-500 hover:text-zinc-300")}
+      className={clsx("flex h-full min-h-6 items-center gap-0.5 truncate px-2 text-xs font-semibold uppercase tracking-wider", c.align === "right" && "justify-end", c.align === "center" && "justify-center", sort === c.sort && c.sort ? "text-zinc-200" : "text-zinc-500 hover:text-zinc-300")}
     >
       {c.label}
       {sort === c.sort && c.sort && (sortDir === 1 ? <ArrowUp size={10} /> : <ArrowDown size={10} />)}
@@ -402,7 +422,7 @@ export function TrackTable() {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ColumnsMenu pro={pro}>
-        <div className="grid h-7 shrink-0 items-center border-b border-white/[0.06]" style={{ gridTemplateColumns: template }} data-testid="table-header">
+        <div className="grid h-6 shrink-0 items-center border-b border-white/[0.06]" style={{ gridTemplateColumns: template }} data-testid="table-header">
           {cols.map(header)}
           <ColumnsButton pro={pro} />
         </div>
@@ -556,7 +576,7 @@ function RowMenu({ track, children }: { track: TrackRow; children: ReactNode }) 
                     <ContextMenu.CheckboxItem key={t.id} className="menu-item" checked={on} onSelect={() => void tagTracks(ids(), t.name, !on)}>
                       <span className="mr-1.5 inline-block size-1.5 rounded-full" style={{ background: tagStyle(t.name, t.color).color }} />
                       {t.name}
-                      {on && <span className="ml-auto pl-3 text-[11px] text-zinc-500">on</span>}
+                      {on && <span className="ml-auto pl-3 text-xs text-zinc-500">on</span>}
                     </ContextMenu.CheckboxItem>
                   );
                 })}

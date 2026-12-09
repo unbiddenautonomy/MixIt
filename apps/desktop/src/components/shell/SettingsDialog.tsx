@@ -94,7 +94,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       <div className="pt-1 text-zinc-300">{label}</div>
       <div className="flex flex-col gap-1">
         {children}
-        {hint && <div className="text-[11px] leading-snug text-zinc-500">{hint}</div>}
+        {hint && <div className="text-xs leading-snug text-zinc-500">{hint}</div>}
       </div>
     </div>
   );
@@ -138,7 +138,7 @@ function Audio({ s }: { s: Settings }) {
       </Field>
       <Field label="Buffer size" hint="Smaller is more responsive; raise it if you hear clicks or dropouts.">
         <Segmented value={s.bufferFrames} onChange={(v) => updateSettings({ bufferFrames: v })} options={BUFFERS.filter((b) => !dev?.buffer_range || (b >= dev.buffer_range[0] && b <= dev.buffer_range[1])).map((b) => ({ value: b, label: String(b) }))} />
-        <div className="font-mono text-[11px] text-zinc-500">≈ {((s.bufferFrames / (s.sampleRate ?? audio?.sampleRate ?? 48000)) * 1000).toFixed(1)} ms per buffer</div>
+        <div className="font-mono text-xs text-zinc-500">≈ {((s.bufferFrames / (s.sampleRate ?? audio?.sampleRate ?? 48000)) * 1000).toFixed(1)} ms per buffer</div>
       </Field>
       <Field label="Sample rate">
         <select className="input h-8" value={s.sampleRate ?? ""} onChange={(e) => updateSettings({ sampleRate: e.target.value ? Number(e.target.value) : null })}>
@@ -207,7 +207,7 @@ function Mixing({ s }: { s: Settings }) {
               <option value="bs-roformer-sw">Best: cleanest stems, very slow</option>
             </select>
           </label>
-          <p className="text-[11px] text-zinc-500">
+          <p className="text-xs text-zinc-500">
             Best uses a much larger model (downloaded once, about 353 MB) that takes the vocals and drums out far more cleanly. It can take several times as long as the track plays, so start it and keep mixing: the stems appear on the deck when it finishes. Tracks you already split stay as they are until you split them again.
           </p>
           <Toggle
@@ -215,7 +215,7 @@ function Mixing({ s }: { s: Settings }) {
             onChange={(v) => updateSettings({ cleanVocals: v })}
             label="Cleaner vocals (much slower)"
           />
-          <p className="text-[11px] text-zinc-500">
+          <p className="text-xs text-zinc-500">
             After the Quick splitter, a second, larger model takes the singing out almost without the music around it, for clean acapellas. It is downloaded once (about 464 MB) and takes several minutes a track. Best doesn't need it: its vocals are already as clean.
           </p>
         </Field>
@@ -294,7 +294,7 @@ function NowPlaying({ s }: { s: Settings }) {
               onKeyDown={(e) => e.key === "Enter" && saveFormat()}
               aria-label="What to write in the now playing file"
             />
-            <span className="text-[11px] text-zinc-500">You can use {"{artist}"}, {"{title}"}, {"{album}"}, {"{genre}"}, {"{label}"}, {"{bpm}"} and {"{key}"}.</span>
+            <span className="text-xs text-zinc-500">You can use {"{artist}"}, {"{title}"}, {"{album}"}, {"{genre}"}, {"{label}"}, {"{bpm}"} and {"{key}"}.</span>
           </label>
         </div>
       ) : (
@@ -384,7 +384,7 @@ function Controllers({ s }: { s: Settings }) {
           <div key={d.port} className="flex flex-col gap-1.5 rounded-lg bg-white/[0.04] p-2.5" data-testid="controller">
             <div className="flex items-center gap-2">
               <span className="font-medium text-zinc-100">{d.name}</span>
-              {d.port !== d.name && <span className="truncate text-[11px] text-zinc-500">{d.port}</span>}
+              {d.port !== d.name && <span className="truncate text-xs text-zinc-500">{d.port}</span>}
             </div>
             <div className="text-[12px] text-zinc-400">
               {d.known
@@ -393,11 +393,11 @@ function Controllers({ s }: { s: Settings }) {
             </div>
             {d.learned.length > 0 && (
               <div className="flex flex-col gap-0.5">
-                <div className="text-[11px] text-zinc-500">Taught by you</div>
+                <div className="text-xs text-zinc-500">Taught by you</div>
                 {d.learned.map((l) => (
                   <div key={l.control} className="flex items-center gap-2 text-[12px]">
                     <span className="min-w-0 flex-1 truncate text-zinc-200">{targetName(l.action)}</span>
-                    <span className="font-mono text-[11px] text-zinc-500">{l.control}</span>
+                    <span className="font-mono text-xs text-zinc-500">{l.control}</span>
                     <button type="button" className="text-zinc-500 hover:text-red-300" onClick={() => void backend().midiForget(d.name, l.control)} aria-label={`Forget ${targetName(l.action)}`}>
                       <X size={12} />
                     </button>
@@ -405,7 +405,7 @@ function Controllers({ s }: { s: Settings }) {
                 ))}
                 <button
                   type="button"
-                  className="self-start text-[11px] text-zinc-400 underline-offset-2 hover:text-zinc-100 hover:underline"
+                  className="self-start text-xs text-zinc-400 underline-offset-2 hover:text-zinc-100 hover:underline"
                   onClick={async () => {
                     if (await ask({ title: `Forget what you taught ${d.name}?`, body: "Its controls go back to how MixIt knows them (or to nothing, for a controller MixIt doesn't know).", confirm: "Forget" })) void backend().midiForget(d.name, null);
                   }}
@@ -417,7 +417,7 @@ function Controllers({ s }: { s: Settings }) {
           </div>
         ))}
         {status.errors.map((e) => (
-          <div key={e} className="text-[11px] text-amber-300">
+          <div key={e} className="text-xs text-amber-300">
             Couldn't open {e}. Another app may be using it; close that app and plug the controller in again.
           </div>
         ))}
@@ -461,7 +461,7 @@ function LibrarySettings() {
         {folders.length === 0 && <div className="text-zinc-500">None yet.</div>}
         {folders.map((f) => (
           <div key={f} className="flex items-center gap-2 rounded-md bg-white/[0.04] px-2 py-1">
-            <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-zinc-300">{f}</span>
+            <span className="min-w-0 flex-1 truncate font-mono text-xs text-zinc-300">{f}</span>
             <button
               type="button"
               className="text-zinc-500 hover:text-red-300"
@@ -485,13 +485,13 @@ function LibrarySettings() {
       {info && (
         <>
           <Field label="Library file">
-            <span className="break-all font-mono text-[11px] text-zinc-400">{info.dbPath}</span>
+            <span className="break-all font-mono text-xs text-zinc-400">{info.dbPath}</span>
           </Field>
           <Field label="Recordings">
-            <span className="break-all font-mono text-[11px] text-zinc-400">{info.recordingsDir}</span>
+            <span className="break-all font-mono text-xs text-zinc-400">{info.recordingsDir}</span>
           </Field>
           <Field label="Mix projects">
-            <span className="break-all font-mono text-[11px] text-zinc-400">{info.projectsDir}</span>
+            <span className="break-all font-mono text-xs text-zinc-400">{info.projectsDir}</span>
           </Field>
         </>
       )}
@@ -554,11 +554,11 @@ function Shortcuts() {
           <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show actions without a key
         </label>
       </div>
-      <p className="text-[11px] text-zinc-500">Click a key to change it, then press the new key (Esc cancels). Giving a key to one action takes it off the one that had it. Keys that hold (cue, hot cues, nudge) act while the key is down.</p>
+      <p className="text-xs text-zinc-500">Click a key to change it, then press the new key (Esc cancels). Giving a key to one action takes it off the one that had it. Keys that hold (cue, hot cues, nudge) act while the key is down.</p>
       {note && <div className="rounded-md bg-sky-400/10 px-2 py-1 text-[12px] text-sky-200">{note}</div>}
       {groups.map((g) => (
         <div key={g}>
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{g}</div>
+          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-zinc-500">{g}</div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-0.5">
             {rows
               .filter((a) => a.group === g)
@@ -588,7 +588,7 @@ function Shortcuts() {
                           setNote(null);
                           setRecording(listening ? null : a.id);
                         }}
-                        className={clsx("min-w-12 rounded border px-1.5 font-mono text-[11px]", listening ? "animate-pulse border-sky-400 bg-sky-400/15 text-sky-200" : a.shortcut ? "border-white/10 bg-white/[0.04] text-zinc-300 hover:border-white/30" : "border-dashed border-white/10 text-zinc-600 hover:text-zinc-300")}
+                        className={clsx("min-w-12 rounded border px-1.5 font-mono text-xs", listening ? "animate-pulse border-sky-400 bg-sky-400/15 text-sky-200" : a.shortcut ? "border-white/10 bg-white/[0.04] text-zinc-300 hover:border-white/30" : "border-dashed border-white/10 text-zinc-600 hover:text-zinc-300")}
                         data-testid="shortcut-key"
                       >
                         {listening ? "Press a key" : a.shortcut ? shortcutLabel(a.shortcut) : "Add"}
@@ -602,7 +602,7 @@ function Shortcuts() {
       ))}
       {rows.length === 0 && <p className="text-zinc-500">No action matches.</p>}
       <div className="flex items-center gap-2 border-t border-white/[0.06] pt-3">
-        <span className="text-[11px] text-zinc-500">{changed ? `${changed} changed from the defaults` : "All keys are the defaults."}</span>
+        <span className="text-xs text-zinc-500">{changed ? `${changed} changed from the defaults` : "All keys are the defaults."}</span>
         {changed > 0 && (
           <button
             type="button"

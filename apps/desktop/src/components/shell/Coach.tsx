@@ -112,7 +112,7 @@ export function CoachButton() {
           <Btn size="sm" tone="ghost" active={open} aria-label={visible.length ? `Coach tips: ${visible.length}` : "Coach tips"} data-testid="coach-button">
             <Lightbulb size={14} className={clsx(visible.length > 0 && (warn ? "text-amber-400" : "text-sky-300"))} />
             {visible.length > 0 && (
-              <span className={clsx("rounded-full px-1 font-mono text-[11px] leading-4", warn ? "bg-amber-400/20 text-amber-300" : "bg-sky-400/15 text-sky-300")} data-testid="coach-count">
+              <span className={clsx("rounded-full px-1 font-mono text-xs leading-4", warn ? "bg-amber-400/20 text-amber-300" : "bg-sky-400/15 text-sky-300")} data-testid="coach-count">
                 {visible.length}
               </span>
             )}
@@ -133,7 +133,7 @@ export function CoachButton() {
           role="status"
           data-testid="coach"
         >
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-wide text-zinc-500">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-zinc-500">
             <Lightbulb size={12} />
             <span className="flex-1">Coach</span>
             {visible.length > 1 && (
@@ -160,7 +160,7 @@ export function CoachButton() {
                 <span className="min-w-0 flex-1">{tip.text}</span>
               </div>
               <div className="flex items-center justify-end gap-2">
-                <button type="button" className="text-[11px] text-zinc-500 hover:text-zinc-200" onClick={() => setHidden(new Set(hidden).add(tip.id))} title="Don't show this tip again until MixIt restarts">
+                <button type="button" className="text-xs text-zinc-500 hover:text-zinc-200" onClick={() => setHidden(new Set(hidden).add(tip.id))} title="Don't show this tip again until MixIt restarts">
                   Hide this tip
                 </button>
                 {tip.action && (

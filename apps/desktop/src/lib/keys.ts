@@ -89,7 +89,9 @@ export function keyColor(k: KeyDto | Key | null | undefined, alpha = 1): string 
   const key = "index" in k ? keyFromIndex(k.index) : k;
   const c = camelot(key);
   const hue = ((c.n - 1) * 30 + 150) % 360;
-  const light = c.letter === "A" ? 62 : 72;
+  // Minor keys a shade darker than major, but never below 4.5:1 as text on the dark panels
+  // (the blues and violets are the dimmest).
+  const light = c.letter === "A" ? 66 : 72;
   return `hsla(${hue}, 72%, ${light}%, ${alpha})`;
 }
 
